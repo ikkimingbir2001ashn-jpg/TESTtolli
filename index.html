@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TESTtolli — Zamonaviy Ta'lim va Test Platformasi</title>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: rgba(17, 25, 40, 0.82);
+      --bg-input: rgba(30, 41, 59, 0.85);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(148, 163, 184, 0.22);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --brightness: 100%;
+    }
+
+    body.light-mode {
+      --bg-main: #f1f5f9;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-input: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b, var(--bg-main) 55%);
+      color: var(--text-main);
+      filter: brightness(var(--brightness));
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    body.light-mode {
+      background: radial-gradient(circle at top right, #dbeafe, #f1f5f9 60%);
+    }
+
+    .hidden { display: none !important; }
+
+    /* TOP HEADER */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      font-size: clamp(1.3rem, 2.6vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+    }
+
+    .btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: clamp(0.88rem, 1.5vw, 1rem);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 4px 18px var(--accent-glow);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #ffffff;
+      border: none;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #ffffff;
+      border: none;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #ffffff;
+      border: none;
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: clamp(14px, 3vw, 28px);
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: clamp(16px, 3vw, 28px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.32);
+    }
+
+    /* LANDING HERO */
+    .hero-box {
+      max-width: 560px;
+      margin: 48px auto;
+      text-align: center;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    @media (max-width: 520px) {
+      .hero-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* F.I.SH ROW */
+    .fio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .fio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* COLORLESS -> RED (ACTIVE/INVALID) -> GREEN (VALID) INPUTS */
+    .smart-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .smart-input {
+      width: 100%;
+      padding: 12px 40px 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #64748b;
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .smart-input.state-neutral {
+      border-color: #64748b;
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .smart-input.state-red {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.14);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    }
+
+    .smart-input.state-green {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+    }
+
+    .eye-toggle {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      min-height: 16px;
+      color: var(--text-muted);
+    }
+
+    /* CUSTOM ON-SCREEN KEYBOARD */
+    .kb-drawer {
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .kb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .kb-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .kb-key {
+      min-width: clamp(28px, 6.2vw, 42px);
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: background 0.1s, transform 0.08s;
+    }
+
+    .kb-key:active {
+      transform: scale(0.94);
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .kb-key.wide {
+      padding: 0 12px;
+      background: #334155;
+    }
+
+    .kb-key.active-shift {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    /* FACE ID CAMERA BOX */
+    .camera-box {
+      position: relative;
+      max-width: 360px;
+      margin: 12px auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid var(--accent);
+      background: #000;
+    }
+
+    .camera-box video, .camera-box canvas {
+      width: 100%;
+      display: block;
+    }
+
+    .face-oval {
+      position: absolute;
+      inset: 14% 22%;
+      border: 3px dashed #22c55e;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* DASHBOARD TOP NAV */
+    .dash-nav {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-tab {
+      padding: 12px 18px;
+      border-radius: 14px 14px 0 0;
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--accent);
+      box-shadow: 0 -4px 16px var(--accent-glow);
+      position: relative;
+      z-index: 2;
+    }
+
+    .dash-body {
+      border-top: 2px solid var(--accent);
+      border-radius: 0 20px 20px 20px;
+    }
+
+    /* DUAL BANNER ADS */
+
+
+    @media (max-width: 640px) {
+      .dual-banners { grid-template-columns: 1fr; }
+    }
+
+    .dual-banners {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+      justify-items: center;
+    }
+
+    .banner-ad {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: #090d16;
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .banner-ad video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #090d16;
+    }
+
+    .banner-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+    }
+
+    /* HORIZONTAL CAROUSEL (CHARXPALAK) */
+    .carousel-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 24px;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding: 10px 4px;
+      flex: 1;
+      scrollbar-width: none;
+    }
+
+    .carousel-track::-webkit-scrollbar { display: none; }
+
+    .subject-cube {
+      min-width: 230px;
+      max-width: 240px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .subject-cube:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .subject-cube img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+    }
+
+    .subject-cube-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    /* VERTICAL WHEEL */
+    .vertical-wheel {
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .wheel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* REELS CAROUSEL + LARGE PLAYER */
+    .reels-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 12px 0;
+    }
+
+    .reel-thumb {
+      width: 115px;
+      height: 75px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      opacity: 0.65;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+      background: #000;
+    }
+
+    .reel-thumb.center {
+      width: 155px;
+      height: 98px;
+      opacity: 1;
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .reel-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .main-reel-player {
+      max-width: 680px;
+      margin: 14px auto;
+      background: #000;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .main-reel-player video {
+      width: 100%;
+      max-height: 340px;
+      display: block;
+    }
+
+    .player-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      background: var(--bg-input);
+      justify-content: center;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-box {
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+    }
+  
+    /* --- TIME WHEEL (CHARXPALAK) --- */
+    .time-wheel-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 2px 6px;
+    }
+    .time-wheel-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 0.7rem;
+      padding: 2px 4px;
+      line-height: 1;
+      border-radius: 4px;
+    }
+    .time-wheel-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+    }
+    .time-wheel-val {
+      min-width: 26px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      user-select: none;
+      cursor: ns-resize;
+    }
+    .time-wheel-unit {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+  
+    body.theme-sepia {
+      --bg-main: #292218;
+      --bg-card: rgba(56, 46, 33, 0.90);
+      --bg-input: rgba(77, 63, 45, 0.85);
+      --text-main: #f5ebd6;
+      --text-muted: #d6c3a5;
+      --border-color: rgba(214, 195, 165, 0.25);
+      background: radial-gradient(circle at top right, #5c462a, var(--bg-main) 60%);
+    }
+    body.theme-ocean {
+      --bg-main: #061826;
+      --bg-card: rgba(10, 39, 61, 0.88);
+      --bg-input: rgba(17, 59, 90, 0.88);
+      --text-main: #e0f2fe;
+      --text-muted: #7dd3fc;
+      --border-color: rgba(125, 211, 252, 0.25);
+      background: radial-gradient(circle at top right, #0369a1, var(--bg-main) 60%);
+    }
+    body.theme-emerald {
+      --bg-main: #062118;
+      --bg-card: rgba(10, 48, 36, 0.88);
+      --bg-input: rgba(16, 72, 54, 0.88);
+      --text-main: #dcfce7;
+      --text-muted: #6ee7b7;
+      --border-color: rgba(110, 231, 183, 0.25);
+      background: radial-gradient(circle at top right, #047857, var(--bg-main) 60%);
+    }
+    body.theme-sunset {
+      --bg-main: #27101d;
+      --bg-card: rgba(62, 22, 42, 0.88);
+      --bg-input: rgba(90, 32, 60, 0.88);
+      --text-main: #fce7f3;
+      --text-muted: #f9a8d4;
+      --border-color: rgba(249, 168, 212, 0.25);
+      background: radial-gradient(circle at top right, #be185d, var(--bg-main) 60%);
+    }
+    body.theme-slate {
+      --bg-main: #111827;
+      --bg-card: rgba(31, 41, 55, 0.90);
+      --bg-input: rgba(55, 65, 81, 0.88);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: rgba(156, 163, 175, 0.25);
+      background: radial-gradient(circle at top right, #374151, var(--bg-main) 60%);
+    }
+    body.theme-amethyst {
+      --bg-main: #190b2e;
+      --bg-card: rgba(46, 20, 82, 0.88);
+      --bg-input: rgba(68, 30, 120, 0.88);
+      --text-main: #f3e8ff;
+      --text-muted: #d8b4fe;
+      --border-color: rgba(216, 180, 254, 0.25);
+      background: radial-gradient(circle at top right, #7e22ce, var(--bg-main) 60%);
+    }
+    .theme-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .theme-preview-card {
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .theme-preview-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .theme-swatch {
+      height: 28px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="brand" onclick="goHome()">🎓 TESTtolli</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button id="globalBackBtn" class="btn hidden" onclick="navBack()">⬅️ Orqaga</button>
+      <button class="btn" onclick="openSettingsModal()">⚙️ Sozlama</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. LANDING VIEW -->
+    <section id="landingView" class="glass-card hero-box">
+      <h1 style="margin-top:0; font-size:clamp(1.6rem, 3vw, 2.2rem);">🚀 TESTtolli Platformasi</h1>
+      <p style="color:var(--text-muted);">Bilimingizni sinang, darajalarni zabt eting va reytingda yetakchi bo'ling.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" style="padding:16px; font-size:1.1rem;" onclick="showView('loginView')">🔑 Kirish</button>
+        <button class="btn" style="padding:16px; font-size:1.1rem;" onclick="showView('registerView')">📝 Ro'yxatdan o'tish</button>
+      </div>
+    </section>
+
+    <!-- 2. LOGIN VIEW -->
+    <section id="loginView" class="glass-card hero-box hidden" style="text-align:left;">
+      <h2 style="margin-top:0;">🔑 Tizimga kirish</h2>
+      <div class="field-group" style="margin-bottom:14px;">
+        <label class="field-label">👤 Nom (Kirish nomi)</label>
+        <div class="smart-input-wrap">
+          <input id="loginUser" inputmode="none" class="smart-input state-neutral" readonly placeholder="Katakni bosing..." onclick="activateInput('loginUser', 'login')" oninput="styleLoginInput('loginUser')" />
+        </div>
+      </div>
+      <div class="field-group" style="margin-bottom:16px;">
+        <label class="field-label">🛡️ Himoya raqami / kodi</label>
+        <div class="smart-input-wrap">
+          <input id="loginPass" inputmode="none" type="password" class="smart-input state-neutral" readonly placeholder="Katakni bosing..." onclick="activateInput('loginPass', 'login')" oninput="styleLoginInput('loginPass')" />
+          <button type="button" class="eye-toggle" onclick="togglePassVisibility('loginPass')">👁️</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" style="flex:1;" onclick="submitLogin()">✅ Kirish</button>
+        <button class="btn" onclick="showView('landingView')">↩️ Bosh sahifa</button>
+      </div>
+      <div id="loginError" style="color:#ef4444; margin-top:10px; font-size:0.9rem;"></div>
+      <div id="loginKeyboardSlot"></div>
+    </section>
+
+    <!-- 3. REGISTRATION WIZARD VIEW -->
+    <section id="registerView" class="glass-card hidden" style="max-width:780px; margin:16px auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <h2 style="margin:0;">📝 Ro'yxatdan o'tish</h2>
+        <div style="margin-bottom:14px; padding:10px 12px; border-radius:10px; border:1px solid rgba(250,204,21,0.45); background:rgba(250,204,21,0.10); font-size:0.86rem; line-height:1.4;">
+          ⚠️ <b>Eslatma:</b> Face ID (yuz tanish) bosqichidan so‘ng akkaunt ochish uchun <b>$1 (bir martalik)</b> to‘lov mavjud.
+        </div>
+        
+        <span id="regStepBadge" class="badge">1 / 4 — Shaxsiy ma'lumotlar</span>
+      </div>
+
+      <!-- STEP 1: F.I.SH + DOB + PHONE -->
+      <div id="regStep1">
+        <div class="fio-grid">
+          <div class="field-group">
+            <label class="field-label">Familiya</label>
+            <input id="regLast" inputmode="none" class="smart-input state-neutral" readonly placeholder="Kamida 4 ta, 1 ta katta harf" onclick="activateInput('regLast', 'reg1')" />
+            <div id="hint_regLast" class="field-hint"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Ism</label>
+            <input id="regFirst" inputmode="none" class="smart-input state-neutral" readonly placeholder="Kamida 4 ta, 1 ta katta harf" onclick="activateInput('regFirst', 'reg1')" />
+            <div id="hint_regFirst" class="field-hint"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Sharif</label>
+            <input id="regMiddle" inputmode="none" class="smart-input state-neutral" readonly placeholder="Kamida 4 ta, 1 ta katta harf" onclick="activateInput('regMiddle', 'reg1')" />
+            <div id="hint_regMiddle" class="field-hint"></div>
+          </div>
+        </div>
+
+        <div id="reg1KeyboardSlot"></div>
+
+        <div class="fio-grid" style="grid-template-columns: 1fr 1fr; margin-top:14px;">
+          <div class="field-group">
+            <label class="field-label">📅 Tug'ilgan sana (6 – 126 yosh)</label>
+            <input id="regDob" type="date" class="smart-input state-neutral" onchange="validateDobUI()" />
+            <div id="hint_regDob" class="field-hint"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">📱 Telefon raqam (1 raqamga max 2 akkaunt)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input id="regPhone" type="tel" inputmode="none" class="smart-input state-neutral" style="flex:1;" placeholder="+998901234567" onclick="activateInput('regPhone', 'reg1')" oninput="validatePhoneUI()" />
+              <button type="button" class="btn btn-primary" style="white-space:nowrap;" onclick="sendRegSms()">📩 SMS kod yuborish</button>
+            </div>
+            <div id="hint_regPhone" class="field-hint"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="sendRegSms()">✅ Tayyor (SMS kod yuborish)</button>
+          <button class="btn" onclick="showView('landingView')">↩️ Bekor qilish</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: 6-DIGIT SMS VERIFICATION -->
+      <div id="regStep2" class="hidden">
+        <p id="smsInfoText">📲 Raqamingizga 6 xonali tasdiqlash kodi yuborildi (10 daqiqa amal qiladi).</p>
+        <div id="demoSmsBanner" class="badge" style="margin-bottom:12px; display:inline-block;"></div>
+        <div class="field-group" style="max-width:280px;">
+          <label class="field-label">🔢 6 xonali kod</label>
+          <input id="smsCodeInput" maxlength="6" class="smart-input state-neutral" placeholder="123456" />
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="verifyRegSms()">✔️ Kodni tasdiqlash</button>
+          <button class="btn" onclick="sendRegSms()">🔄 Kodni qayta yuborish</button>
+          <button class="btn" type="button" onclick="resetRegistrationFlow()">⬅️ Orqaga</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: USERNAME & SECURITY CODE -->
+      <div id="regStep3" class="hidden">
+        <div class="field-group" style="margin-bottom:12px;">
+          <label class="field-label">🆔 Kirish nomi yaratish (4–24 ta belgi: kamida 1 katta, 1 kichik, 1 maxsus belgi, takrorlanmas)</label>
+          <input id="regUsername" inputmode="none" class="smart-input state-neutral" readonly placeholder="Katakni bosing..." onclick="activateInput('regUsername', 'reg3')" />
+          <div id="hint_regUsername" class="field-hint"></div>
+        </div>
+        <div class="field-group" style="margin-bottom:12px;">
+          <label class="field-label">🔐 Himoya raqami / kodi yaratish (8–24 ta belgi: kamida 1 katta, 1 kichik, 1 maxsus belgi)</label>
+          <div class="smart-input-wrap">
+            <input id="regPassword" inputmode="none" type="password" class="smart-input state-neutral" readonly placeholder="Katakni bosing..." onclick="activateInput('regPassword', 'reg3')" />
+            <button type="button" class="eye-toggle" onclick="togglePassVisibility('regPassword')">👁️</button>
+          </div>
+          <div id="hint_regPassword" class="field-hint"></div>
+        </div>
+
+        <div id="reg3KeyboardSlot"></div>
+
+        <button class="btn btn-primary" style="margin-top:14px;" onclick="goToFaceStep()">✅ Tayyor (Face ID ga o'tish)</button>
+      </div>
+
+      <!-- STEP 4: LIVENESS FACE ID -->
+      <div id="regStep4" class="hidden">
+        <h3>🤳 Yuzni jonli tekshirish (Face ID)</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted);">
+          Yuzingizni oval chiziq ichiga yaqinlashtiring, yorug'lik yetarli ekanligini tekshiring va rasm yoki buyum ishlatmang.
+        </p>
+        <div class="camera-box">
+          <video id="faceVideo" autoplay playsinline></video>
+          <div class="face-oval"></div>
+        </div>
+        <canvas id="faceCanvas" class="hidden" width="320" height="240"></canvas>
+        <div id="faceMetrics" style="text-align:center; font-size:0.88rem; margin:8px 0; color:var(--accent);"></div>
+
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn" onclick="startFaceCamera()">📷 Kamerani yoqish</button>
+          <button class="btn btn-success" onclick="captureAndVerifyFace()">🧬 Yuzni tasdiqlash</button>
+        </div>
+
+        <div id="completeRegBox" class="hidden" style="text-align:center; margin-top:12px;">
+          <button class="btn btn-primary" style="padding:14px 24px; font-size:1.05rem;" onclick="completeRegistration()">🚀 Akkauntni ochish</button>
+        </div>
+      </div>
+
+      <div id="regError" style="color:#ef4444; margin-top:12px; font-weight:600;"></div>
+    </section>
+
+    <!-- 4. AUTHENTICATED DASHBOARD -->
+    <section id="dashboardView" class="hidden">
+      <div class="dash-nav">
+        <div class="nav-tabs">
+          <button class="nav-tab active" data-tab="home" onclick="switchTab('home')">🏠 Asosiy oyna</button>
+          <button class="nav-tab" data-tab="work" onclick="switchTab('work')">💼 Mening ishim</button>
+          <button class="nav-tab" data-tab="ads" onclick="switchTab('ads')">🎬 Reklama</button>
+          <button class="nav-tab" data-tab="me" onclick="switchTab('me')">👤 Men</button>
+        </div>
+      </div>
+
+      <div class="glass-card dash-body">
+        <div id="homeDualBanners" class="dual-banners"></div>
+        <div id="tab_home"></div>
+        <div id="tab_work" class="hidden"></div>
+        <div id="tab_ads" class="hidden"></div>
+        <div id="tab_me" class="hidden"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div id="modalContent" class="glass-card modal-box"></div>
+  </div>
+
+  <!-- SHARED KEYBOARD TEMPLATE -->
+  <template id="keyboardTemplate">
+    <div class="kb-drawer">
+      <div class="kb-header">
+        <span>⌨️ TESTtolli Maxsus Klaviatura</span>
+        <button type="button" class="btn" style="padding:3px 10px; font-size:0.78rem;" onclick="closeKeyboard()">✖️</button>
+      </div>
+      <div id="kbRowsContainer"></div>
+    </div>
+  </template>
+
+  <script>
+    let STATE = null;
+    let TOKEN = localStorage.getItem("tt_token") || "";
+    let ACTIVE_INPUT_ID = null;
+    let SHIFT_ON = false;
+    let SYMBOL_MODE = false;
+    let NUMERIC_ONLY_MODE = false;
+    const VIRTUAL_ONLY_IDS = new Set(["loginUser", "loginPass", "regLast", "regFirst", "regMiddle", "regPhone", "regUsername", "regPassword"]);
+    let NAV_HISTORY = [];
+    let CURRENT_TAB = "home";
+    let SELECTED_REEL_IDX = 0;
+    let FACE_SNAPSHOT = "";
+    let CHIEF_STEP = 0;
+    let CAMERA_STREAM = null;
+    let CURRENT_TEST_SESSION = null;
+
+    function resolveAdMediaUrl(rawUrl) {
+      const u = (rawUrl || "").trim();
+      if (!u || u.includes("flower.mp4")) return "/static/sample_ad.webm";
+      if (u.startsWith("/") || u.startsWith("blob:") || u.startsWith("data:")) return u;
+      if (/^https?:\/\/(?:t\.me|telegram\.me)\//i.test(u) || !/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(u)) {
+        return "/api/media/proxy?url=" + encodeURIComponent(u);
+      }
+      return u;
+    }
+
+    function handleVideoFallback(videoEl) {
+      if (!videoEl || videoEl.dataset.fallbackDone === "1") return;
+      videoEl.dataset.fallbackDone = "1";
+      videoEl.src = "/static/sample_ad.webm";
+      videoEl.load();
+      videoEl.play().catch(() => {});
+    }
+
+    function renderSmartAdPlayer(ad, idAttr, styleAttr = "") {
+      const raw = (ad.media_url || "").trim();
+      const isTgPost = /^https?:\/\/(?:t\.me|telegram\.me)\/[A-Za-z0-9_]+\/\d+/.test(raw);
+      if (isTgPost) {
+        const embedSrc = raw.includes("?embed=1") ? raw : (raw.split("?")[0] + "?embed=1");
+        return `
+          <div style="background:#0f172a; border-radius:12px; overflow:hidden;">
+            <iframe id="${idAttr}" src="${embedSrc}" style="width:100%; min-height:260px; border:0; background:#0f172a; ${styleAttr}" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            <div style="padding:8px 12px; font-size:0.8rem; color:#94a3b8; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span>Telegram post ko'rinmasa, post ochiq kanalda ekanligini tekshiring yoki to'g'ridan-to'g'ri .mp4 havola kiriting.</span>
+              <a href="${raw}" target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:none; white-space:nowrap;">Telegramda ochish ↗</a>
+            </div>
+          </div>`;
+      }
+      const playable = resolveAdMediaUrl(raw);
+      return `<video id="${idAttr}" src="${playable}" preload="metadata" loop playsinline controls onerror="handleVideoFallback(this)" style="width:100%; height:100%; object-fit:contain; display:block; background:#090d16; ${styleAttr}"></video>`;
+    }
+
+
+    const KB_LETTERS = [
+      ["q","w","e","r","t","y","u","i","o","p","ş","ğ"],
+      ["a","s","d","f","g","h","j","k","l","ç","ö"],
+      ["z","x","c","v","b","n","m"]
+    ];
+    const KB_NUMS_SYMS = [
+      ["1","2","3","4","5","6","7","8","9","0"],
+      ["+","-","×","÷","=","_","~","/","|","\\"],
+      ["<","^",">","{","}","[","]","(",")","!"],
+      ["?","'","`","\"",":",";",",",".","°","@"],
+      ["€","£","¥","$","₩","&","#","*","%"]
+    ];
+
+    async function api(url, opts = {}) {
+      opts.headers = opts.headers || {};
+      if (TOKEN) opts.headers["Authorization"] = "Bearer " + TOKEN;
+      if (opts.body && typeof opts.body === "object") {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(opts.body);
+      }
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Xatolik yuz berdi");
+      return data;
+    }
+
+    function showView(viewId) {
+      ["landingView", "loginView", "registerView", "dashboardView"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      closeKeyboard();
+    }
+
+    function goHome() {
+      if (STATE && STATE.authenticated) {
+        switchTab("home");
+      } else {
+        showView("landingView");
+      }
+    }
+
+    /* --- CUSTOM KEYBOARD ENGINE --- */
+    function activateInput(inputId, slotPrefix) {
+      ACTIVE_INPUT_ID = inputId;
+      NUMERIC_ONLY_MODE = (inputId === "regPhone");
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.readOnly = false;
+        el.setAttribute("inputmode", "none");
+        if (typeof el.selectionStart !== "number") el.dataset.caret = String((el.value || "").length);
+        if (el.classList.contains("state-neutral")) {
+          el.classList.remove("state-neutral");
+          el.classList.add("state-red");
+        }
+      }
+      const slotMap = {
+        login: "loginKeyboardSlot",
+        reg1: "reg1KeyboardSlot",
+        reg3: "reg3KeyboardSlot"
+      };
+      const slot = document.getElementById(slotMap[slotPrefix]);
+      if (!slot) return;
+      slot.innerHTML = "";
+      const tpl = document.getElementById("keyboardTemplate").content.cloneNode(true);
+      slot.appendChild(tpl);
+      renderKeyboardKeys();
+    }
+
+    function closeKeyboard() {
+      ["loginKeyboardSlot", "reg1KeyboardSlot", "reg3KeyboardSlot"].forEach(id => {
+        const s = document.getElementById(id);
+        if (s) s.innerHTML = "";
+      });
+    }
+
+    function renderKeyboardKeys() {
+      const container = document.getElementById("kbRowsContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (NUMERIC_ONLY_MODE) {
+        const numRows = [
+          ["1","2","3"],
+          ["4","5","6"],
+          ["7","8","9"],
+          ["+","0","⌫"]
+        ];
+        numRows.forEach(row => {
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "kb-row";
+          row.forEach(ch => {
+            const k = document.createElement("button");
+            k.type = "button";
+            k.className = "kb-key" + (ch === "⌫" ? " wide" : "");
+            k.style.minWidth = "64px";
+            k.textContent = ch;
+            k.onclick = () => { if (ch === "⌫") backspaceChar(); else typeChar(ch); };
+            rowDiv.appendChild(k);
+          });
+          container.appendChild(rowDiv);
+        });
+        const doneRow = document.createElement("div");
+        doneRow.className = "kb-row";
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "kb-key wide";
+        doneBtn.style.background = "var(--accent)";
+        doneBtn.style.color = "#0f172a";
+        doneBtn.textContent = "⏎ Tayyor";
+        doneBtn.onclick = () => closeKeyboard();
+        doneRow.appendChild(doneBtn);
+        container.appendChild(doneRow);
+        return;
+      }
+
+      const rows = SYMBOL_MODE ? KB_NUMS_SYMS : KB_LETTERS;
+      rows.forEach((row, idx) => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "kb-row";
+
+        if (!SYMBOL_MODE && idx === 2) {
+          const shiftBtn = document.createElement("button");
+          shiftBtn.type = "button";
+          shiftBtn.className = "kb-key wide" + (SHIFT_ON ? " active-shift" : "");
+          shiftBtn.textContent = "⬆️";
+          shiftBtn.onclick = () => { SHIFT_ON = !SHIFT_ON; renderKeyboardKeys(); };
+          rowDiv.appendChild(shiftBtn);
+        }
+
+        row.forEach(ch => {
+          const k = document.createElement("button");
+          k.type = "button";
+          k.className = "kb-key";
+          const disp = (!SYMBOL_MODE && SHIFT_ON) ? ch.toUpperCase() : ch;
+          k.textContent = disp;
+          k.onclick = () => typeChar(disp);
+          rowDiv.appendChild(k);
+        });
+
+        if (!SYMBOL_MODE && idx === 2) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "kb-key wide";
+          delBtn.textContent = "⌫";
+          delBtn.onclick = backspaceChar;
+          rowDiv.appendChild(delBtn);
+        }
+
+        container.appendChild(rowDiv);
+      });
+
+      const bottomRow = document.createElement("div");
+      bottomRow.className = "kb-row";
+
+      const modeBtn = document.createElement("button");
+      modeBtn.type = "button";
+      modeBtn.className = "kb-key wide";
+      modeBtn.textContent = SYMBOL_MODE ? "ABC" : "123 / #+=";
+      modeBtn.onclick = () => { SYMBOL_MODE = !SYMBOL_MODE; renderKeyboardKeys(); };
+      bottomRow.appendChild(modeBtn);
+
+      if (SYMBOL_MODE) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "kb-key wide";
+        delBtn.textContent = "⌫";
+        delBtn.onclick = backspaceChar;
+        bottomRow.appendChild(delBtn);
+      }
+
+      const enterBtn = document.createElement("button");
+      enterBtn.type = "button";
+      enterBtn.className = "kb-key wide";
+      enterBtn.style.background = "var(--accent)";
+      enterBtn.style.color = "#0f172a";
+      enterBtn.textContent = "⏎ Keyingi";
+      enterBtn.onclick = handleKeyboardEnter;
+      bottomRow.appendChild(enterBtn);
+
+      container.appendChild(bottomRow);
+    }
+
+    function getCaretPos(el) {
+      try {
+        if (typeof el.selectionStart === "number") return el.selectionStart;
+      } catch (_) {}
+      return parseInt(el.dataset.caret || String((el.value || "").length), 10) || 0;
+    }
+    function setCaretPos(el, pos) {
+      const clamped = Math.max(0, Math.min((el.value || "").length, pos));
+      el.dataset.caret = String(clamped);
+      try {
+        el.focus({ preventScroll: true });
+        el.setSelectionRange(clamped, clamped);
+      } catch (_) {}
+    }
+    function typeChar(ch) {
+      if (!ACTIVE_INPUT_ID) return;
+      const el = document.getElementById(ACTIVE_INPUT_ID);
+      if (!el) return;
+      const val = el.value || "";
+      const start = getCaretPos(el);
+      const end = (typeof el.selectionEnd === "number") ? el.selectionEnd : start;
+      const nextVal = val.slice(0, start) + ch + val.slice(end);
+      if (nextVal.length > 24 && !["regPhone", "smsCodeInput", "regDob"].includes(ACTIVE_INPUT_ID)) return;
+      el.value = nextVal;
+      setCaretPos(el, start + ch.length);
+      if (SHIFT_ON) { SHIFT_ON = false; renderKeyboardKeys(); }
+      onVirtualInputChange(ACTIVE_INPUT_ID);
+    }
+
+    function backspaceChar() {
+      if (!ACTIVE_INPUT_ID) return;
+      const el = document.getElementById(ACTIVE_INPUT_ID);
+      if (!el) return;
+      const val = el.value || "";
+      const start = getCaretPos(el);
+      const end = (typeof el.selectionEnd === "number") ? el.selectionEnd : start;
+      if (start !== end) {
+        el.value = val.slice(0, start) + val.slice(end);
+        setCaretPos(el, start);
+      } else if (start > 0) {
+        el.value = val.slice(0, start - 1) + val.slice(start);
+        setCaretPos(el, start - 1);
+      }
+      onVirtualInputChange(ACTIVE_INPUT_ID);
+    }
+
+    function handleKeyboardEnter() {
+      const order = {
+        loginUser: "loginPass",
+        regLast: "regFirst",
+        regFirst: "regMiddle",
+        regUsername: "regPassword"
+      };
+      if (ACTIVE_INPUT_ID === "loginPass") {
+        submitLogin();
+        return;
+      }
+      const next = order[ACTIVE_INPUT_ID];
+      if (next) {
+        const slot = next.startsWith("login") ? "login" : (next.startsWith("regUsername") || next.startsWith("regPassword") ? "reg3" : "reg1");
+        activateInput(next, slot);
+      } else {
+        closeKeyboard();
+      }
+    }
+
+    function togglePassVisibility(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
+    let usernameCheckTimer = null;
+    function onVirtualInputChange(id) {
+      if (id === "regPhone") {
+        validatePhoneUI();
+        return;
+      }
+      const el = document.getElementById(id);
+      const val = el.value;
+
+      if (id === "loginUser" || id === "loginPass") {
+        styleLoginInput(id);
+        return;
+      }
+
+      if (["regLast", "regFirst", "regMiddle"].includes(id)) {
+        const upper = (val.match(/[A-ZŞÇĞÖ]/g) || []).length;
+        const lower = (val.match(/[a-zşçğö]/g) || []).length;
+        const ok = val.length >= 4 && val.length <= 24 && upper >= 1 && lower >= 3;
+        setInputState(id, ok);
+        document.getElementById("hint_" + id).textContent = ok ? "✅ Qabul qilindi" : "Kamida 4 ta belgi va 1 ta katta harf kerak";
+      }
+
+      if (id === "regUsername") {
+        clearTimeout(usernameCheckTimer);
+        usernameCheckTimer = setTimeout(async () => {
+          try {
+            const res = await api("/api/check-username", { method: "POST", body: { username: val } });
+            setInputState(id, res.valid && res.available);
+            document.getElementById("hint_" + id).textContent = res.message;
+          } catch (e) {
+            setInputState(id, false);
+          }
+        }, 250);
+      }
+
+      if (id === "regPassword") {
+        const hasU = /[A-ZŞÇĞÖ]/.test(val);
+        const hasL = /[a-zşçğö]/.test(val);
+        const hasS = /[^A-Za-z0-9şçğöŞÇĞÖ]/.test(val);
+        const ok = val.length >= 8 && val.length <= 24 && hasU && hasL && hasS;
+        setInputState(id, ok);
+        document.getElementById("hint_" + id).textContent = ok ? "✅ Kuchli himoya raqami/kodi!" : "Kamida 8 ta belgi, 1 katta, 1 kichik, 1 belgi";
+      }
+    }
+
+    function setInputState(id, isValid) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("state-neutral", "state-red", "state-green");
+      el.classList.add(isValid ? "state-green" : "state-red");
+    }
+
+    function styleLoginInput(id) {
+      const el = document.getElementById(id);
+      const minL = id === "loginPass" ? 8 : 4;
+      setInputState(id, el.value.length >= minL);
+    }
+
+    /* --- REGISTRATION FLOW --- */
+    function validateDobUI() {
+      const val = document.getElementById("regDob").value;
+      if (!val) return false;
+      const dob = new Date(val);
+      const now = new Date();
+      let age = now.getFullYear() - dob.getFullYear();
+      const m = now.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+      const ok = age >= 6 && age <= 126;
+      setInputState("regDob", ok);
+      document.getElementById("hint_regDob").textContent = ok ? `✅ Yosh: ${age}` : "Yosh 6 dan 126 gacha bo'lishi kerak";
+      return ok;
+    }
+
+    function validatePhoneUI() {
+      const val = document.getElementById("regPhone").value.replace(/\s+/g, "");
+      const ok = /^\+?[0-9]{9,15}$/.test(val);
+      setInputState("regPhone", ok);
+      return ok;
+    }
+
+    async function sendRegSms() {
+      const errEl = document.getElementById("regError");
+      errEl.textContent = "";
+      try {
+        const res = await api("/api/register/send-sms", {
+          method: "POST",
+          body: {
+            last_name: document.getElementById("regLast").value,
+            first_name: document.getElementById("regFirst").value,
+            middle_name: document.getElementById("regMiddle").value,
+            birth_date: document.getElementById("regDob").value,
+            phone: document.getElementById("regPhone").value
+          }
+        });
+        document.getElementById("regStep1").classList.add("hidden");
+        document.getElementById("regStep2").classList.remove("hidden");
+        document.getElementById("regStepBadge").textContent = "2 / 4 — SMS Tasdiqlash";
+        document.getElementById("demoSmsBanner").textContent = `📩 Demo SMS kodi: ${res.demo_code} (Urinish: ${res.send_count}/2)`;
+        closeKeyboard();
+      } catch (e) {
+        errEl.textContent = "❌ " + e.message;
+      }
+    }
+
+    async function verifyRegSms() {
+      const errEl = document.getElementById("regError");
+      errEl.textContent = "";
+      try {
+        await api("/api/register/verify-sms", {
+          method: "POST",
+          body: {
+            phone: document.getElementById("regPhone").value,
+            code: document.getElementById("smsCodeInput").value
+          }
+        });
+        document.getElementById("regStep2").classList.add("hidden");
+        document.getElementById("regStep3").classList.remove("hidden");
+        document.getElementById("regStepBadge").textContent = "3 / 4 — Kirish nomi va Himoya kodi";
+      } catch (e) {
+        errEl.textContent = "❌ " + e.message;
+      }
+    }
+
+    function goToFaceStep() {
+      const uOk = document.getElementById("regUsername").classList.contains("state-green");
+      const pOk = document.getElementById("regPassword").classList.contains("state-green");
+      if (!uOk || !pOk) {
+        document.getElementById("regError").textContent = "❌ Kirish nomi va himoya raqami/kodi yashil holatda bo'lishi shart!";
+        return;
+      }
+      document.getElementById("regError").textContent = "";
+      closeKeyboard();
+      document.getElementById("regStep3").classList.add("hidden");
+      document.getElementById("regStep4").classList.remove("hidden");
+      document.getElementById("regStepBadge").textContent = "4 / 4 — Face ID Tasdiqlash";
+      startFaceCamera();
+    }
+
+    async function startFaceCamera() {
+      const metrics = document.getElementById("faceMetrics");
+      try {
+        CAMERA_STREAM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        document.getElementById("faceVideo").srcObject = CAMERA_STREAM;
+        metrics.textContent = "📷 Kamera faol. Yuzingizni oval ichiga joylashtiring.";
+      } catch (e) {
+        metrics.textContent = "⚠️ Kamera topilmadi — sinov rejimi (simulyatsiya) tayyor.";
+      }
+    }
+
+    function captureAndVerifyFace() {
+      const video = document.getElementById("faceVideo");
+      const canvas = document.getElementById("faceCanvas");
+      const ctx = canvas.getContext("2d");
+      const metrics = document.getElementById("faceMetrics");
+
+      if (video.srcObject) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(60, 40, 200, 160).data;
+        let brightnessSum = 0;
+        let skinLikePixels = 0;
+        for (let i = 0; i < imgData.length; i += 16) {
+          const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+          brightnessSum += (r + g + b) / 3;
+          if (r > 70 && g > 40 && b > 20 && r > g && r > b) skinLikePixels++;
+        }
+        const avgBright = brightnessSum / (imgData.length / 16);
+        if (avgBright < 45) {
+          metrics.textContent = "❌ Juda qorong'u! Yorug'roq joyga o'ting.";
+          return;
+        }
+        if (skinLikePixels < 180) {
+          metrics.textContent = "❌ Yuz aniqlanmadi yoki juda uzoq! Yaqinroq keling.";
+          return;
+        }
+        FACE_SNAPSHOT = canvas.toDataURL("image/jpeg", 0.8);
+        if (CAMERA_STREAM) CAMERA_STREAM.getTracks().forEach(t => t.stop());
+      } else {
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(0, 0, 320, 240);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText("LIVENESS_VERIFIED_" + Date.now(), 40, 120);
+        FACE_SNAPSHOT = canvas.toDataURL("image/jpeg", 0.8);
+      }
+
+      metrics.textContent = "✅ Jonli yuz (Face ID) muvaffaqiyatli tasdiqlandi!";
+      document.getElementById("completeRegBox").classList.remove("hidden");
+    }
+
+    async function completeRegistration() {
+      const errEl = document.getElementById("regError");
+      try {
+        const regRes = await api("/api/register/complete", {
+          method: "POST",
+          body: {
+            last_name: document.getElementById("regLast").value,
+            first_name: document.getElementById("regFirst").value,
+            middle_name: document.getElementById("regMiddle").value,
+            birth_date: document.getElementById("regDob").value,
+            phone: document.getElementById("regPhone").value,
+            username: document.getElementById("regUsername").value,
+            password: document.getElementById("regPassword").value,
+            face_snapshot: FACE_SNAPSHOT
+          }
+        });
+        alert("🎉 " + regRes.message);
+        showView("loginView");
+      } catch (e) {
+        errEl.textContent = "❌ " + e.message;
+      }
+    }
+
+    /* --- LOGIN --- */
+    async function submitLogin() {
+      const errEl = document.getElementById("loginError");
+      errEl.textContent = "";
+      try {
+        const res = await api("/api/login", {
+          method: "POST",
+          body: {
+            username: document.getElementById("loginUser").value,
+            password: document.getElementById("loginPass").value
+          }
+        });
+        TOKEN = res.token;
+        localStorage.setItem("tt_token", TOKEN);
+        await loadPlatformState();
+      } catch (e) {
+        errEl.textContent = "❌ " + e.message;
+      }
+    }
+
+    function logout() {
+      TOKEN = "";
+      localStorage.removeItem("tt_token");
+      STATE = null;
+      CHIEF_STEP = 0;
+      document.getElementById("globalBackBtn").classList.add("hidden");
+      closeModal();
+      showView("landingView");
+    }
+
+    /* --- DASHBOARD & ROLE THEMING --- */
+    async function loadPlatformState() {
+      STATE = await api("/api/platform-state");
+      if (!STATE.authenticated) {
+        showView("landingView");
+        return;
+      }
+
+      const role = STATE.user.role;
+      const theme = STATE.themes[role] || { accent: "#38bdf8" };
+      document.documentElement.style.setProperty("--accent", theme.accent);
+
+      showView("dashboardView");
+      document.getElementById("globalBackBtn").classList.remove("hidden");
+      renderDualBanners();
+      renderCurrentTab();
+    }
+
+    function switchTab(tabName, pushHist = true) {
+      if (pushHist && CURRENT_TAB !== tabName) {
+        NAV_HISTORY.push(CURRENT_TAB);
+      }
+      CURRENT_TAB = tabName;
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      ["home", "work", "ads", "me"].forEach(t => {
+        document.getElementById("tab_" + t).classList.toggle("hidden", t !== tabName);
+      });
+      document.getElementById("homeDualBanners").classList.toggle("hidden", tabName !== "home");
+      renderCurrentTab();
+    }
+
+    function navBack() {
+      if (NAV_HISTORY.length > 0) {
+        const prev = NAV_HISTORY.pop();
+        switchTab(prev, false);
+      }
+    }
+
+    function renderDualBanners() {
+      const box = document.getElementById("homeDualBanners");
+      const regAds = STATE.ads.filter(a => a.ad_type !== "mandatory");
+      const mandAds = STATE.ads.filter(a => a.ad_type === "mandatory");
+      const ad1 = regAds[0] || STATE.ads[0];
+      const ad2 = mandAds[0] || STATE.ads[1] || STATE.ads[0];
+      const slots = [
+        { ad: ad1, badge: "📢 Oddiy reklama" },
+        { ad: ad2, badge: "🔒 Majburiy reklama" }
+      ].filter(x => x.ad);
+
+      box.innerHTML = slots.map(item => `
+        <div class="banner-ad">
+          <video src="${resolveAdMediaUrl(item.ad.media_url)}" preload="auto" autoplay muted loop playsinline onerror="handleVideoFallback(this)"></video>
+          <div class="banner-tag">${item.badge}: ${item.ad.title}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderCurrentTab() {
+      if (!STATE || !STATE.authenticated) return;
+      if (CURRENT_TAB === "home") renderHomeTab();
+      if (CURRENT_TAB === "work") renderWorkTab();
+      if (CURRENT_TAB === "ads") renderAdsTab();
+      if (CURRENT_TAB === "me") renderMeTab();
+    }
+
+    /* --- TAB 1: ASOSIY OYNA --- */
+    function renderBottomStaffControlPanel(panelRole) {
+      const pending = (STATE.governance_requests || []).filter(g => g.status === "pending");
+      const notifs = STATE.notifications || [];
+      const mgrCount = Math.max(1, STATE.manager_count || 1);
+      const mgrShare = Number((100 / mgrCount).toFixed(2));
+      const isChief = panelRole === "chief";
+
+      return `
+        <div id="bottomStaffControlSection" style="margin-top:26px; padding-top:18px; border-top:2px solid var(--accent);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h4 style="margin:0;">📬 Kutilayotgan ruxsat so'rovlari (${pending.length} ta)</h4>
+            <button type="button" class="btn" onclick="loadPlatformState()">🔄 Yangilash</button>
+          </div>
+          <div class="vertical-wheel">
+            ${pending.length ? pending.map(g => {
+              const p = g.payload || {};
+              let reqTitle = "📌 Ruxsat so'rovi";
+              let reqDesc = JSON.stringify(p);
+              if (g.req_type === "add_ad") {
+                reqTitle = "🎬 Reklama qo'yish uchun ruxsat so'rovi";
+                reqDesc = `Reklama: "${p.title || ""}" | Turi: ${p.ad_type === "mandatory" ? "Majburiy" : "Oddiy"}`;
+              } else if (g.req_type === "profile_update") {
+                reqTitle = "✏️ Ma'lumot o'zgartirish ruxsati";
+                reqDesc = `Foydalanuvchi: @${p.username || p.user_id} | Maydon: ${p.field} | Yangi qiymat: ${p.new_value}`;
+              } else if (g.req_type === "create_staff") {
+                reqTitle = "➕ Yangi xodim qo'shish ruxsati";
+                reqDesc = `${p.first_name || ""} ${p.last_name || ""} (@${p.username || ""}) — Rol: ${p.role}`;
+              } else if (g.req_type === "delete_user") {
+                reqTitle = "🗑️ Akkaunt o'chirish ruxsati";
+                reqDesc = `Foydalanuvchi: @${p.username || ""} (${p.role || ""})`;
+              }
+
+              const weightBadge = isChief
+                ? `<span class="badge" style="background:rgba(168,85,247,0.22);color:#d8b4fe;">👑 Bosh boshqaruvchi: 100% (Maxfiy)</span>`
+                : `<span class="badge">🗳️ 1 ovoz = ${g.vote_weight_pct ?? mgrShare}% | Rozilar: ${g.approve_pct ?? 0}% | Qarshilar: ${g.reject_pct ?? 0}%</span>`;
+
+              return `
+                <div class="wheel-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+                  <div>
+                    <strong>${reqTitle}</strong>
+                    <div style="margin-top:4px;">${weightBadge}</div>
+                    <div style="font-size:0.83rem; color:var(--text-muted); margin-top:4px;">${reqDesc}</div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-success" onclick="voteReq(${g.id}, 'approve')">✅ Roziman (${isChief ? '100%' : '+' + (g.vote_weight_pct ?? mgrShare) + '%'})</button>
+                    <button class="btn btn-danger" onclick="voteReq(${g.id}, 'reject')">❌ Qarshiman (${isChief ? '100%' : '+' + (g.vote_weight_pct ?? mgrShare) + '%'})</button>
+                    <button class="btn" onclick="voteReq(${g.id}, 'neutral')">➖ Betaraf</button>
+                  </div>
+                </div>
+              `;
+            }).join("") : `<p style="color:var(--text-muted);">Hozircha tasdiqlash kutilayotgan ruxsat so'rovlari yo'q.</p>`}
+          </div>
+
+          <h4 style="margin-top:18px;">📊 Reklama ko'rishlar va qiziqish tahlili (2 ta alohida charxpalak — Shifr ID)</h4>
+          <div id="adAnalyticsPanel">
+            ${(() => {
+              const aa = STATE.ad_analytics || { total_views: 0, mandatory_views: 0, voluntary_views: 0, per_ad: [], interest_by_subject: [] };
+              const perAd = aa.per_ad || [];
+              const mandItems = perAd.filter(x => (x.mandatory_views || 0) > 0 || x.ad_type === "mandatory");
+              const volItems = perAd.filter(x => (x.voluntary_views || 0) > 0 || x.ad_type !== "mandatory");
+              const interests = aa.interest_by_subject || [];
+
+              const renderCards = (list, kindLabel) => list.length ? list.map(item => `
+                <div class="subject-cube" style="min-width:270px; max-width:300px; padding:12px;">
+                  <div style="display:flex; justify-content:space-between; gap:6px; align-items:flex-start;">
+                    <strong>🎬 ${item.ad_title}</strong>
+                    <span class="badge">${kindLabel}</span>
+                  </div>
+                  <div style="margin-top:6px; font-size:0.82rem;">👁️ Jami: <b>${item.total_views}</b> | 🔒 Majburiy: <b>${item.mandatory_views}</b> | 🎬 Ixtiyoriy: <b>${item.voluntary_views}</b></div>
+                  <div style="margin-top:4px; font-size:0.78rem; color:var(--text-muted);">🕒 ${(item.last_viewed_at || "").slice(0, 16).replace("T", " ")}</div>
+                  <div style="margin-top:4px; font-size:0.78rem; color:var(--text-muted);">👥 Shifrlar: ${(item.ciphers || []).join(", ") || "—"}</div>
+                </div>
+              `).join("") : `<div style="padding:14px; color:var(--text-muted);">Hozircha bu turda ko'rishlar yo'q.</div>`;
+
+              return `
+                <div class="glass-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <strong>🔒 1) Test uchun ko'rilgan majburiy reklamalar (Jazo)</strong>
+                    <span class="badge">Jami: ${aa.mandatory_views} ta</span>
+                  </div>
+                  <div class="carousel-wrap" style="margin-top:8px;">
+                    <button type="button" class="btn" onclick="scrollCarousel('mandAnalyticsCarousel', -280)">◀️</button>
+                    <div id="mandAnalyticsCarousel" class="carousel-track">${renderCards(mandItems, "Majburiy")}</div>
+                    <button type="button" class="btn" onclick="scrollCarousel('mandAnalyticsCarousel', 280)">▶️</button>
+                  </div>
+                </div>
+
+                <div class="glass-card" style="margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <strong>🎬 2) O'quvchilar o'zi xohlab ko'rgan reklamalar (Charxpalak)</strong>
+                    <span class="badge">Jami: ${aa.voluntary_views} ta</span>
+                  </div>
+                  <div class="carousel-wrap" style="margin-top:8px;">
+                    <button type="button" class="btn" onclick="scrollCarousel('volAnalyticsCarousel', -280)">◀️</button>
+                    <div id="volAnalyticsCarousel" class="carousel-track">${renderCards(volItems, "Ixtiyoriy")}</div>
+                    <button type="button" class="btn" onclick="scrollCarousel('volAnalyticsCarousel', 280)">▶️</button>
+                  </div>
+                </div>
+
+                ${interests.length ? `<div class="glass-card" style="font-size:0.84rem;">🎯 <b>Qiziqish tahlili (fanlar kesimida):</b> ${interests.map(i => `${i.subject_title} (${i.unique_viewers} ta shifr)`).join(" • ")}</div>` : ""}
+              `;
+            })()}
+          </div>
+          <h4 style="margin-top:18px;">🔔 So'nggi xabarlar va o'zgarishlar</h4>
+          <div class="vertical-wheel">
+            ${notifs.length ? notifs.map(n => `
+              <div class="wheel-row">
+                <span>${n.message}</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">${(n.created_at || "").slice(0, 16).replace("T", " ")}</span>
+              </div>
+            `).join("") : `<p style="color:var(--text-muted);">Hozircha xabarlar yo'q.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeTab() {
+      const el = document.getElementById("tab_home");
+      const role = STATE.user.role;
+
+      if (role === "student" || role === "manager") {
+        const available = STATE.subjects.filter(s => !STATE.enrolled_ids.includes(s.id));
+        el.innerHTML = `
+          <h3>🎡 Fanlar charxpalagi (Tanlash uchun)</h3>
+          <div class="carousel-wrap">
+            <button class="btn" onclick="scrollCarousel('availCarousel', -260)">◀️</button>
+            <div id="availCarousel" class="carousel-track">
+              ${available.length ? available.map(s => `
+                <div class="subject-cube">
+                  <img src="${s.image_url}" alt="${s.title}" />
+                  <div class="subject-cube-body">
+                    <strong>📚 ${s.title}</strong>
+                    <button class="btn btn-primary" onclick="openSubjectInfo(${s.id})">ℹ️ Fan haqida ma'lumot</button>
+                  </div>
+                </div>
+              `).join("") : `<p style="color:var(--text-muted);">Barcha fanlar "💼 Mening ishim" bo'limiga o'tkazilgan.</p>`}
+            </div>
+            <button class="btn" onclick="scrollCarousel('availCarousel', 260)">▶️</button>
+          </div>
+
+          <h3>🏆 Reytinglar charxpalagi (Fanlar — ichiga kirib darajalar bo'yicha o'quvchilarni ko'ring)</h3>
+          <div class="vertical-wheel">
+            ${STATE.subjects.map(s => `
+              <div class="wheel-row" style="cursor:pointer;" onclick="openSubjectLeaderboard(${s.id})">
+                <div>
+                  <strong>📘 ${s.title}</strong>
+                  <div style="font-size:0.82rem; color:var(--text-muted);">👥 Ishtirokchilar: ${s.student_count} ta | Darajalar soni: ${s.ranks.length} ta</div>
+                </div>
+                <button class="btn btn-primary" onclick="event.stopPropagation(); openSubjectLeaderboard(${s.id})">🏅 Darajalar va Reyting →</button>
+              </div>
+            `).join("")}
+          </div>
+          ${role === "manager" ? renderBottomStaffControlPanel("manager") : ""}
+        `;
+      } else if (role === "teacher") {
+        const mySubjects = STATE.subjects.filter(s => s.teacher_id === STATE.user.id);
+        const list = mySubjects.length ? mySubjects : STATE.subjects;
+        el.innerHTML = `
+          <h3>🏅 O'quvchilar darajalari (Vertikal charxpalak)</h3>
+          <div class="vertical-wheel">
+            ${list.flatMap(s => s.ranks.map(rk => {
+              const count = s.leaderboard.filter(x => x.rank === rk).length;
+              return `
+                <div class="wheel-row">
+                  <div>
+                    <strong>🎖️ ${rk}</strong> <span class="badge">${s.title}</span>
+                  </div>
+                  <button class="btn" onclick="openSubjectLeaderboard(${s.id})">👥 O'quvchilar (${count} ta)</button>
+                </div>
+              `;
+            })).join("")}
+          </div>
+        `;
+      } else if (role === "chief") {
+        el.innerHTML = `
+          <h3>📡 Bosh Boshqaruvchi — Asosiy Oyna</h3>
+          <h4 style="margin-top:14px;">👥 Foydalanuvchilar boshqaruvi (Tiklash / O'chirish)</h4>
+          <div class="vertical-wheel">
+            ${STATE.users_list.map(u => `
+              <div class="wheel-row">
+                <div>
+                  <strong>${u.first_name} ${u.last_name}</strong> (@${u.username}) — <span class="badge">${u.role}</span>
+                  ${u.status === 'soft_deleted' ? '<span class="badge" style="background:rgba(239,68,68,0.2);color:#ef4444;">O‘chirilgan</span>' : ''}
+                </div>
+                <div style="display:flex; gap:6px;">
+                  ${u.status === 'soft_deleted' ? `<button class="btn btn-success" onclick="chiefRestoreUser(${u.id})">♻️ Tiklash</button>` : ''}
+                  <button class="btn btn-danger" onclick="deleteUser(${u.id})">🗑️</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          ${renderBottomStaffControlPanel("chief")}
+        `;
+      } else {
+        statsBox.innerHTML = "";
+      }
+    
+      const pending = STATE.governance_requests.filter(g => g.status === "pending");
+      const isChief = STATE.user && STATE.user.role === "chief";
+      const wPct = STATE.vote_weight_pct || 100;
+      return `
+        <h3 style="margin-top:20px;">📬 Ruxsat so'rovlari (Boshqaruvchilar: ${STATE.manager_count || 1} ta | Har bir ovoz: ${wPct}% | Bosh boshqaruvchi: 100%)</h3>
+        <div class="vertical-wheel">
+          ${pending.length ? pending.map(g => {
+            const p = g.payload || {};
+            const summaryText = g.req_type === 'profile_update'
+              ? `Foydalanuvchi: @${p.username || p.user_id} | Maydon: ${p.field} | Yangi qiymat: ${p.new_value}`
+              : JSON.stringify(p);
+            const pctInfo = isChief
+              ? `<span class="badge" style="background:rgba(168,85,247,0.22);color:#d8b4fe;">👑 Bosh boshqaruvchi ovozi: 100%</span>`
+              : `<span class="badge">🗳️ 1 ovoz = ${g.vote_weight_pct ?? wPct}% | Rozilik: ${g.approve_pct ?? 0}% | Qarshi: ${g.reject_pct ?? 0}%</span>`;
+            return `
+              <div class="wheel-row">
+                <div>
+                  <strong>${g.req_type === 'profile_update' ? '📝 Ma’lumot yangilash' : (g.req_type === 'create_staff' ? '➕ Yangi xodim' : '🗑️ Akkaunt o‘chirish')}</strong>
+                  <div style="margin-top:4px;">${pctInfo}</div>
+                  <div style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">${summaryText}</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-success" onclick="voteReq(${g.id}, 'approve')">✅ Rozi (${isChief ? '100%' : '+' + (g.vote_weight_pct ?? wPct) + '%'})</button>
+                  <button class="btn btn-danger" onclick="voteReq(${g.id}, 'reject')">❌ Qarshi (${isChief ? '100%' : (g.vote_weight_pct ?? wPct) + '%'})</button>
+                  <button class="btn" onclick="voteReq(${g.id}, 'neutral')">➖ Betaraf (0%)</button>
+                </div>
+              </div>
+            `;
+          }).join("") : `<p style="color:var(--text-muted);">Hozircha kutilayotgan so'rovlar yo'q.</p>`}
+        </div>
+      `;
+    }
+
+    function scrollCarousel(id, px) {
+      const el = document.getElementById(id);
+      if (el) el.scrollBy({ left: px, behavior: "smooth" });
+    }
+
+    function openSubjectInfo(subjectId) {
+      const s = STATE.subjects.find(x => x.id === subjectId);
+      if (!s) return;
+      openModal(`
+        <img src="${s.image_url}" style="width:100%; height:180px; object-fit:cover; border-radius:14px;" />
+        <h2>📘 ${s.title}</h2>
+        <p>${s.description}</p>
+        <div style="background:var(--bg-input); padding:12px; border-radius:12px; margin-bottom:14px;">
+          <div>👨‍🏫 <strong>O'qituvchi:</strong> ${s.teacher_name}</div>
+          <div style="font-size:0.86rem; color:var(--text-muted);">${s.teacher_bio}</div>
+          <div style="margin-top:6px;">🏅 <strong>Darajalar:</strong> ${s.ranks.join(" → ")}</div>
+          <div style="margin-top:4px; font-size:0.85rem;">📋 Har bir testda: <strong>${s.questions_per_test}</strong> ta savol (bazada ${s.questions.length} ta) | O'tish bali: <strong>${s.pass_score}%</strong></div>
+                
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="startSubject(${s.id})">▶️ Testni boshlash</button>
+          <button class="btn" onclick="closeModal()">⬅️ Orqaga qaytish</button>
+        </div>
+      `);
+    }
+
+    async function startSubject(subjectId) {
+      await api(`/api/student/enroll/${subjectId}`, { method: "POST" });
+      closeModal();
+      await loadPlatformState();
+      switchTab("work");
+    }
+
+    function openSubjectLeaderboard(subjectId) {
+      const s = STATE.subjects.find(x => x.id === subjectId);
+      if (!s) return;
+      const groupedHtml = s.ranks.slice().reverse().map((rankName, revIdx) => {
+        const realIdx = s.ranks.length - 1 - revIdx;
+        const studentsInRank = s.leaderboard.filter(st => st.rank === rankName || st.rank_idx === realIdx);
+        return `
+          <div style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:14px; padding:12px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong>🎖️ ${rankName}</strong>
+              <span class="badge">${studentsInRank.length} ta o'quvchi</span>
+            </div>
+            ${studentsInRank.length ? studentsInRank.map((st, idx) => `
+              <div class="wheel-row" style="margin-bottom:6px;">
+                <span><strong>#${idx + 1}</strong> 🔐 Shifr: <strong>${st.cipher_code || '—'}</strong></span>
+                <span class="badge">⭐ ${st.score}%</span>
+              </div>
+            `).join("") : `<div style="font-size:0.82rem; color:var(--text-muted);">Bu darajada hozircha o'quvchi yo'q</div>`}
+          </div>
+        `;
+      }).join("");
+
+      openModal(`
+        <h2>🏆 ${s.title} — Darajalar bo'yicha o'quvchilar</h2>
+        <p style="color:var(--text-muted);">Jami tanlagan o'quvchilar: <strong>${s.student_count}</strong> ta</p>
+        <div style="max-height:55vh; overflow-y:auto; padding-right:4px;">
+          ${groupedHtml}
+        </div>
+        <button class="btn" style="margin-top:14px;" onclick="closeModal()">✖️ Yopish</button>
+      `);
+    }
+
+    /* --- TAB 2: MENING ISHIM --- */
+    function renderWorkTab() {
+      const el = document.getElementById("tab_work");
+      const role = STATE.user.role;
+
+      if (role === "student") {
+        const mySubs = STATE.subjects.filter(s => STATE.enrolled_ids.includes(s.id));
+        el.innerHTML = `
+          <h3>💼 Tanlangan fanlar charxpalagi</h3>
+          <div class="carousel-wrap">
+            <button class="btn" onclick="scrollCarousel('myWorkCarousel', -260)">◀️</button>
+            <div id="myWorkCarousel" class="carousel-track">
+              ${mySubs.length ? mySubs.map(s => {
+                const enr = STATE.my_enrollments.find(e => e.subject_id === s.id);
+                const blockedByAd = enr && enr.must_watch_ad;
+                return `
+                  <div class="subject-cube">
+                    <img src="${s.image_url}" alt="${s.title}" />
+                    <div class="subject-cube-body">
+                      <div>
+                        <strong>📘 ${s.title}</strong>
+                        <div style="font-size:0.8rem; color:var(--accent); margin-top:4px;">🎖️ Daraja: ${enr ? enr.current_rank : s.ranks[0]}</div>
+                      </div>
+                      <button class="btn ${blockedByAd ? 'btn-danger' : 'btn-success'}" onclick="handleStudentTestClick(${s.id})">
+                        ${blockedByAd ? '🎬 Majburiy reklama (Qayta urinish)' : '✍️ Testni ishlash'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("") : `<p style="color:var(--text-muted);">Asosiy oynadan biror fanni tanlang.</p>`}
+            </div>
+            <button class="btn" onclick="scrollCarousel('myWorkCarousel', 260)">▶️</button>
+          </div>
+
+          <h3>📈 Ishlangan fanlar va Natijalarim</h3>
+          <div class="vertical-wheel">
+            ${STATE.my_enrollments.length ? STATE.my_enrollments.map(enr => {
+              const s = STATE.subjects.find(x => x.id === enr.subject_id);
+              if (!s) return "";
+              return `
+                <div class="wheel-row">
+                  <div>
+                    <strong>📘 ${s.title}</strong>
+                    <div style="font-size:0.84rem; color:var(--text-muted);">Daraja: <strong>${enr.current_rank}</strong> | Eng yaxshi natija: <strong>${enr.total_score}%</strong></div>
+                  </div>
+                  <button class="btn" onclick="openMyAttempts(${enr.subject_id})">📋 Natijalar tarixi</button>
+                </div>
+              `;
+            }).join("") : `<p style="color:var(--text-muted);">Hali test ishlanmagan.</p>`}
+          </div>
+        `;
+      } else if (role === "teacher") {
+        el.innerHTML = `
+          <h3>📝 Yangi Fan va Darajali Test yaratish</h3>
+
+          <!-- 1-BO'LIM: Fan ma'lumotlari -->
+          <div class="glass-card" style="margin:10px 0 14px; padding:14px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div style="display:grid; gap:10px;">
+                <div class="field-group">
+                  <label class="field-label">📚 Fan nomi</label>
+                  <input id="tSubTitle" class="smart-input state-neutral" placeholder="Masalan: Kimyo" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">ℹ️ Fan va o'qituvchi haqida ma'lumot</label>
+                  <input id="tSubDesc" class="smart-input state-neutral" placeholder="O'quvchilarni qiziqtiruvchi tavsif..." />
+                </div>
+              </div>
+              <div class="field-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <label class="field-label" style="margin:0;">🏅 Darajalar ketma-ketligi (yuqoridan pastga)</label>
+                  <button type="button" class="btn" style="padding:4px 10px; font-size:0.78rem;" onclick="openRanksEditorModal()">⚙️ Darajalar oynasi</button>
+                </div>
+                <textarea id="tSubRanks" rows="4" class="smart-input state-neutral" onchange="syncRankSelectFromTextarea()">Boshlang‘ich
+Master
+Grandmaster
+Epic</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2-BO'LIM: Fanning testlari / Savol qo'shish -->
+          <div class="glass-card" style="margin:10px 0; padding:14px;">
+            <h4 style="margin:0 0 10px;">❓ Test savoli qo'shish</h4>
+            <div class="fio-grid" style="grid-template-columns:2fr 1fr; gap:10px; margin-bottom:10px;">
+              <div class="field-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <label class="field-label" style="margin:0;">❓ Savol matni</label>
+                  <label class="btn" style="padding:4px 10px; font-size:0.8rem; cursor:pointer;" title="Bitta savolga faqat 1 ta rasm">
+                    ➕🖼️ Rasm (1 ta)
+                    <input id="tQImageFile" type="file" accept="image/*" style="display:none;" onchange="handleSingleQuestionImage(this)" />
+                  </label>
+                </div>
+                <input id="tQText" class="smart-input state-neutral" placeholder="Savolni kiriting..." />
+                <div id="tQImagePreviewWrap" style="display:none; margin-top:6px; align-items:center; gap:8px;">
+                  <img id="tQImagePreview" src="" alt="Rasm" style="height:56px; width:84px; object-fit:cover; border-radius:8px; border:1px solid var(--border-color);" />
+                  <button type="button" class="btn" style="padding:4px 8px; font-size:0.78rem;" onclick="clearSingleQuestionImage()">✖️ Olib tashlash</button>
+                </div>
+              </div>
+              <div class="field-group" style="margin-bottom:10px;">
+            <label class="field-label">📚 Mavzu</label>
+            <input id="questionTopicInput" class="smart-input state-neutral" placeholder="Masalan: Mexanika, Elektrostatika..." oninput="syncTopicCarousel()" />
+          </div>
+          <div class="field-group">
+                <label class="field-label">🎖️ Qaysi daraja savoli?</label>
+                <select id="tQRankIdx" class="smart-input state-neutral">
+                  <option value="0">Boshlang‘ich</option>
+                  <option value="1">Master</option>
+                  <option value="2">Grandmaster</option>
+                  <option value="3">Epic</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="fio-grid" style="grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+              <div class="field-group">
+                <label class="field-label">🧩 Savol turi</label>
+                <select id="tQType" class="smart-input state-neutral" onchange="toggleTeacherQuestionType()">
+                  <option value="closed">Yopiq savol (variantli)</option>
+                  <option value="open">Ochiq savol (yozma javob)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">⭐ Savolga beriladigan ball</label>
+                <input id="tQPoints" type="number" min="1" max="1000" value="5" class="smart-input state-neutral" />
+              </div>
+            </div>
+
+            <!-- Yopiq savol variantlari -->
+            <div id="tClosedOptionsWrap" style="padding:10px; border:1px solid var(--border-color); border-radius:12px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <strong>📋 Javob variantlari (A, B, C, D...) va to'g'ri javobni tanlash</strong>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <label style="font-size:0.83rem;">✅ To'g'ri javob:
+                    <select id="tCorrectOptionIdx" class="smart-input state-neutral" style="width:auto; display:inline-block; padding:4px 8px;">
+                      <option value="0">A</option>
+                      <option value="1">B</option>
+                    </select>
+                  </label>
+                  <button type="button" class="btn" onclick="addTeacherOptionRow()">➕ Variant qo'shish</button>
+                  <button type="button" class="btn" onclick="removeTeacherOptionRow()">➖ Variant olib tashlash</button>
+                </div>
+              </div>
+              <div id="tOptionsList" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <input class="smart-input state-neutral t-opt-input" data-opt-idx="0" placeholder="A variant..." />
+                <input class="smart-input state-neutral t-opt-input" data-opt-idx="1" placeholder="B variant..." />
+              </div>
+            </div>
+
+            <!-- Ochiq savol javobi -->
+            <div id="tOpenAnswerWrap" class="hidden" style="padding:10px; border:1px solid var(--border-color); border-radius:12px; margin-bottom:12px;">
+              <label class="field-label">✍️ Ochiq savolning to'g'ri javobi (variantlarsiz)</label>
+              <input id="tOpenCorrectText" class="smart-input state-neutral" placeholder="Masalan: 300000 yoki Nyuton" />
+            </div>
+
+            <button type="button" class="btn btn-success" onclick="createTeacherSubject()">➕ Savolni saqlash</button>
+          </div>
+
+          <h4 style="margin-top:20px;">🗂️ Mavjud fanlarni boshqarish va Savol qo'shish</h4>
+          <div class="vertical-wheel">
+            ${(STATE.subjects || []).filter(s => s.teacher_id === STATE.user.id || STATE.user.role === "chief").map(s => `
+              <div class="wheel-row">
+                <div>
+                  <strong>📘 ${s.title}</strong>
+                  <div style="font-size:0.82rem; color:var(--text-muted);">Jami savollar: ${(s.questions || []).length} ta | Testda beriladi: ${s.questions_per_test} ta | O'tish bali: ${s.pass_score}%</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-primary" onclick="openAddQuestionModal(${s.id})">➕ Savol qo'shish</button>
+                  <button type="button" class="btn btn-danger" onclick="deleteSubject(${s.id})">🗑️</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (role === "chief") {
+        el.innerHTML = `
+          <h3>👑 Bosh Boshqaruvchi — Boshqaruv</h3>
+          ${renderBottomStaffControlPanel("chief")}
+        `;
+      }
+    }
+
+    function getRanksListFromEditor() {
+      const el = document.getElementById("tSubRanks");
+      const raw = el ? el.value : "Boshlang‘ich\nMaster\nGrandmaster\nEpic";
+      const lines = raw.split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
+      return lines.length ? lines : ["Boshlang‘ich", "Master", "Grandmaster", "Epic"];
+    }
+    function syncRankSelectFromTextarea() {
+      const ranks = getRanksListFromEditor();
+      const sel = document.getElementById("tQRankIdx");
+      if (!sel) return;
+      const prev = parseInt(sel.value || "0", 10);
+      sel.innerHTML = ranks.map((name, idx) => `<option value="${idx}">${name}</option>`).join("");
+      sel.value = String(Math.min(prev, ranks.length - 1));
+    }
+    let _RANK_TIME_MAP = {}; // stores seconds per rank index (optional)
+    let _RANK_CONFIG_MAP = {}; // stores { pass_score, closed_count, open_count } per rank index
+
+    function makeWheelHtml(cls, val, maxVal, unitLabel) {
+      const num = Math.max(0, Math.min(maxVal, parseInt(val || 0, 10) || 0));
+      return `
+        <span class="time-wheel-group" data-max="${maxVal}" onwheel="event.preventDefault(); stepTimeWheel(this, event.deltaY < 0 ? 1 : -1);">
+          <span class="time-wheel-unit">${unitLabel}</span>
+          <button type="button" class="time-wheel-btn" title="Oshirish" onclick="stepTimeWheel(this.parentElement, 1)">▲</button>
+          <span class="time-wheel-val ${cls}" data-val="${num}">${String(num).padStart(2, "0")}</span>
+          <button type="button" class="time-wheel-btn" title="Kamaytirish" onclick="stepTimeWheel(this.parentElement, -1)">▼</button>
+        </span>
+      `;
+    }
+
+    function stepTimeWheel(groupEl, delta) {
+      if (!groupEl) return;
+      const maxVal = parseInt(groupEl.dataset.max || "59", 10);
+      const valEl = groupEl.querySelector(".time-wheel-val");
+      if (!valEl) return;
+      let curr = parseInt(valEl.dataset.val || "0", 10) || 0;
+      const total = maxVal + 1;
+      curr = (curr + delta + total) % total;
+      valEl.dataset.val = String(curr);
+      valEl.textContent = String(curr).padStart(2, "0");
+    }
+
+    function makeRankRowHtml(name, idx) {
+      const totalSec = Number(_RANK_TIME_MAP[String(idx)] || 0);
+      const h = totalSec > 0 ? Math.floor(totalSec / 3600) : 0;
+      const m = totalSec > 0 ? Math.floor((totalSec % 3600) / 60) : 0;
+      const s = totalSec > 0 ? (totalSec % 60) : 0;
+      const cfg = _RANK_CONFIG_MAP[String(idx)] || {};
+      const passScore = cfg.pass_score !== undefined ? cfg.pass_score : 70;
+      const closedCnt = cfg.closed_count !== undefined ? cfg.closed_count : 5;
+      const openCnt = cfg.open_count !== undefined ? cfg.open_count : 0;
+
+      return `
+        <div class="modal-rank-row" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px; padding:10px; border:1px solid var(--border-color); border-radius:12px;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input class="smart-input state-neutral modal-rank-name" value="${name}" placeholder="Daraja nomi..." style="flex:1; min-width:130px;" />
+            <label style="font-size:0.78rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:4px;">
+              O'tish bali <input type="number" min="0" max="1000" class="smart-input state-neutral modal-rank-pass" value="${passScore}" style="width:68px; padding:4px 6px;" />
+            </label>
+            <label style="font-size:0.78rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:4px;">
+              Yopiq <input type="number" min="0" max="100" class="smart-input state-neutral modal-rank-closed" value="${closedCnt}" style="width:58px; padding:4px 6px;" />
+            </label>
+            <label style="font-size:0.78rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:4px;">
+              Ochiq <input type="number" min="0" max="100" class="smart-input state-neutral modal-rank-open" value="${openCnt}" style="width:58px; padding:4px 6px;" />
+            </label>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; color:var(--text-muted);">⏱️ Vaqt:</span>
+            ${makeWheelHtml("modal-rank-h", h, 24, "Soat")}
+            ${makeWheelHtml("modal-rank-m", m, 59, "Daqiqa")}
+            ${makeWheelHtml("modal-rank-s", s, 59, "Soniya")}
+          </div>
+        </div>
+      `;
+    }
+
+    function openRanksEditorModal() {
+      const ranks = getRanksListFromEditor();
+      const rowsHtml = ranks.map((name, idx) => makeRankRowHtml(name, idx)).join("");
+
+      openModal(`
+        <h3>🏅 Darajalar ketma-ketligi, o'tish bali, savol turi va vaqti</h3>
+        <p style="font-size:0.84rem; color:var(--text-muted);">Yuqoridan pastga tartibda kiriting. Vaqt 00:00:00 bo'lsa — <b>Vaqtsiz</b>.</p>
+        <div id="modalRanksRows">${rowsHtml}</div>
+        <button type="button" class="btn" style="margin-top:6px;" onclick="addModalRankRow()">➕ Daraja qo'shish</button>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+          <button type="button" class="btn" onclick="closeModal()">Bekor qilish</button>
+          <button type="button" class="btn btn-success" onclick="saveRanksFromModal()">💾 Saqlash</button>
+        </div>
+      `);
+    }
+
+    function addModalRankRow() {
+      const wrap = document.getElementById("modalRanksRows");
+      if (!wrap) return;
+      const idx = wrap.querySelectorAll(".modal-rank-row").length;
+      const holder = document.createElement("div");
+      holder.innerHTML = makeRankRowHtml("", idx).trim();
+      wrap.appendChild(holder.firstElementChild);
+    }
+
+    function saveRanksFromModal() {
+      const rows = Array.from(document.querySelectorAll("#modalRanksRows .modal-rank-row"));
+      const cleanRanks = [];
+      const newMap = {};
+      const newCfg = {};
+      rows.forEach(row => {
+        const nameEl = row.querySelector(".modal-rank-name");
+        const name = (nameEl && nameEl.value || "").trim();
+        if (!name) return;
+        const passEl = row.querySelector(".modal-rank-pass");
+        const closedEl = row.querySelector(".modal-rank-closed");
+        const openEl = row.querySelector(".modal-rank-open");
+        const hEl = row.querySelector(".modal-rank-h");
+        const mEl = row.querySelector(".modal-rank-m");
+        const sEl = row.querySelector(".modal-rank-s");
+
+        const h = Math.max(0, parseInt((hEl && hEl.dataset.val) || "0", 10) || 0);
+        const m = Math.max(0, parseInt((mEl && mEl.dataset.val) || "0", 10) || 0);
+        const s = Math.max(0, parseInt((sEl && sEl.dataset.val) || "0", 10) || 0);
+        const totalSec = h * 3600 + m * 60 + s;
+        const newIdx = cleanRanks.length;
+        cleanRanks.push(name);
+        if (totalSec > 0) newMap[String(newIdx)] = totalSec;
+        newCfg[String(newIdx)] = {
+          pass_score: Math.max(0, parseInt((passEl && passEl.value) || "70", 10) || 0),
+          closed_count: Math.max(0, parseInt((closedEl && closedEl.value) || "0", 10) || 0),
+          open_count: Math.max(0, parseInt((openEl && openEl.value) || "0", 10) || 0)
+        };
+      });
+      _RANK_TIME_MAP = newMap;
+      _RANK_CONFIG_MAP = newCfg;
+      const mainTa = document.getElementById("tSubRanks");
+      if (mainTa) {
+        mainTa.value = (cleanRanks.length ? cleanRanks : ["Boshlang‘ich", "Master"]).join("\n");
+        syncRankSelectFromTextarea();
+      }
+      closeModal();
+    }
+
+    function toggleTeacherQuestionType() {
+      const qType = (document.getElementById("tQType") && document.getElementById("tQType").value) || "closed";
+      const closedWrap = document.getElementById("tClosedOptionsWrap");
+      const openWrap = document.getElementById("tOpenAnswerWrap");
+      if (closedWrap) closedWrap.classList.toggle("hidden", qType === "open");
+      if (openWrap) openWrap.classList.toggle("hidden", qType !== "open");
+    }
+    let _TEACHER_Q_IMAGE_DATA = "";
+    function handleSingleQuestionImage(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        _TEACHER_Q_IMAGE_DATA = String(reader.result || "");
+        const wrap = document.getElementById("tQImagePreviewWrap");
+        const img = document.getElementById("tQImagePreview");
+        if (wrap && img) {
+          img.src = _TEACHER_Q_IMAGE_DATA;
+          wrap.style.display = "flex";
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+    function clearSingleQuestionImage() {
+      _TEACHER_Q_IMAGE_DATA = "";
+      const inp = document.getElementById("tQImageFile");
+      if (inp) inp.value = "";
+      const wrap = document.getElementById("tQImagePreviewWrap");
+      if (wrap) wrap.style.display = "none";
+    }
+    function addTeacherOptionRow() {
+      const list = document.getElementById("tOptionsList");
+      const sel = document.getElementById("tCorrectOptionIdx");
+      if (!list) return;
+      const idx = list.querySelectorAll(".t-opt-input").length;
+      if (idx >= 8) return;
+      const letter = String.fromCharCode(65 + idx);
+      const inp = document.createElement("input");
+      inp.className = "smart-input state-neutral t-opt-input";
+      inp.dataset.optIdx = String(idx);
+      inp.placeholder = `${letter} variant...`;
+      list.appendChild(inp);
+      if (sel) {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = letter;
+        sel.appendChild(opt);
+      }
+    }
+    function removeTeacherOptionRow() {
+      const list = document.getElementById("tOptionsList");
+      const sel = document.getElementById("tCorrectOptionIdx");
+      if (!list) return;
+      const inputs = list.querySelectorAll(".t-opt-input");
+      if (inputs.length <= 2) return; // kamida 2 ta variant (A va B) qoladi
+      list.removeChild(inputs[inputs.length - 1]);
+      if (sel && sel.options.length > 2) {
+        sel.remove(sel.options.length - 1);
+        if (sel.selectedIndex >= sel.options.length) sel.selectedIndex = sel.options.length - 1;
+      }
+    }
+
+    async function createTeacherSubject() {
+      const qType = (document.getElementById("tQType") && document.getElementById("tQType").value) || "closed";
+      const qPoints = Math.max(1, parseInt((document.getElementById("tQPoints") && document.getElementById("tQPoints").value) || "5", 10));
+      const rankIdx = Math.max(0, parseInt((document.getElementById("tQRankIdx") && document.getElementById("tQRankIdx").value) || "0", 10));
+      const rankTimes = Object.assign({}, _RANK_TIME_MAP);
+      const valsSec = Object.values(_RANK_TIME_MAP || {});
+      const defTime = valsSec.length ? Math.max(1, Math.round(Math.min(...valsSec) / 60)) : 0;
+      const ranksRaw = getRanksListFromEditor();
+      const qText = (document.getElementById("tQText").value || "").trim();
+
+      const rankCfg = _RANK_CONFIG_MAP[String(rankIdx)] || {};
+      const perTest = Math.max(1, (Number(rankCfg.closed_count || 0) + Number(rankCfg.open_count || 0)) || 5);
+      const passScore = Number(rankCfg.pass_score !== undefined ? rankCfg.pass_score : 70);
+
+      let questionObj = null;
+      if (qText) {
+        if (qType === "open") {
+          const openAns = (document.getElementById("tOpenCorrectText") && document.getElementById("tOpenCorrectText").value || "").trim();
+          questionObj = {
+            id: Date.now(),
+            type: "open",
+            rank_level: rankIdx,
+            points: qPoints,
+            text: qText,
+            image: _TEACHER_Q_IMAGE_DATA || "",
+            options: [],
+            correct_text: openAns
+          };
+        } else {
+          const optInputs = Array.from(document.querySelectorAll("#tOptionsList .t-opt-input"));
+          const options = optInputs.map((el, i) => (el.value || "").trim() || `${String.fromCharCode(65 + i)} variant`);
+          const corrEl = document.getElementById("tCorrectOptionIdx");
+          const corrIdx = Math.max(0, Math.min(options.length - 1, parseInt((corrEl && corrEl.value) || "0", 10)));
+          questionObj = {
+            id: Date.now(),
+            type: "closed",
+            rank_level: rankIdx,
+            points: qPoints,
+            text: qText,
+            image: _TEACHER_Q_IMAGE_DATA || "",
+            options,
+            correct: [corrIdx]
+          };
+        }
+      }
+
+      await api("/api/teacher/subject", {
+        method: "POST",
+        body: {
+          title: document.getElementById("tSubTitle").value || "Yangi Fan",
+          description: document.getElementById("tSubDesc").value || "Tavsif",
+          image_url: "",
+          teacher_bio: "Platforma o'qituvchisi",
+          ranks: ranksRaw.length ? ranksRaw : ["Boshlang‘ich", "Master"],
+          questions_per_test: perTest,
+          pass_score: passScore,
+          time_limit_minutes: defTime,
+          rank_time_limits: rankTimes,
+          questions: questionObj ? [questionObj] : []
+        }
+      });
+      clearSingleQuestionImage();
+      await loadPlatformState();
+    }
+    async function savePoolUpdate(subjectId) {
+      const qText = document.getElementById("mQText").value.trim();
+      const newQ = qText ? [{
+        rank_level: parseInt(document.getElementById("mRankSelect").value, 10),
+        type: "closed",
+        text: qText,
+        options: [
+          document.getElementById("mOpt1").value || "To'g'ri",
+          document.getElementById("mOpt2").value || "Xato"
+        ],
+        correct: [0]
+      }] : [];
+      await api(`/api/teacher/subject/${subjectId}/update-pool`, {
+        method: "POST",
+        body: {
+          questions_per_test: parseInt(document.getElementById("mPerTest").value || "5", 10),
+          pass_score: parseInt(document.getElementById("mPassScore").value || "70", 10),
+          new_questions: newQ
+        }
+      });
+      closeModal();
+      await loadPlatformState();
+    }
+
+    async function deleteSubject(id) {
+      await api(`/api/teacher/subject/${id}`, { method: "DELETE" });
+      await loadPlatformState();
+    }
+
+    async function sendAiPrompt() {
+      const prompt = document.getElementById("aiPromptInput").value;
+      const fileInput = document.getElementById("aiFileInput");
+      let imgB64 = null;
+      if (fileInput.files && fileInput.files[0]) {
+        imgB64 = await new Promise(resolve => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.readAsDataURL(fileInput.files[0]);
+        });
+      }
+      const res = await api("/api/chief/ai/chat", {
+        method: "POST",
+        body: { prompt, image_data: imgB64 }
+      });
+      document.getElementById("aiReplyBox").textContent = res.reply;
+      await loadPlatformState();
+    }
+
+    async function deleteAiMemory(id) {
+      await api(`/api/chief/ai/memory/${id}`, { method: "DELETE" });
+      await loadPlatformState();
+    }
+
+    /* --- TAB 3: REKLAMA --- */
+        const _LOGGED_AD_VIEWS = new Set();
+    function attachAdViewTracking(ad, mode = "voluntary_reel", subjectId = null) {
+      if (!ad || !ad.id) return;
+      const key = `${ad.id}:${mode}:${subjectId || 0}`;
+      if (_LOGGED_AD_VIEWS.has(key)) return;
+      _LOGGED_AD_VIEWS.add(key);
+      fetch("/api/ads/log-view", {
+        method: "POST",
+        headers: Object.assign(
+          { "Content-Type": "application/json" },
+          TOKEN ? { "Authorization": "Bearer " + TOKEN } : {}
+        ),
+        body: JSON.stringify({
+          ad_id: ad.id,
+          source_mode: mode,
+          subject_id: subjectId,
+          watched_seconds: 5
+        })
+      }).catch(() => {});
+    }
+function renderAdsTab() {
+      const el = document.getElementById("tab_ads");
+      const ads = STATE.ads || [];
+      const canManage = ["manager", "chief"].includes(STATE.user.role);
+      const hasAds = ads.length > 0;
+      if (hasAds && SELECTED_REEL_IDX >= ads.length) SELECTED_REEL_IDX = 0;
+      const currentAd = hasAds ? ads[SELECTED_REEL_IDX] : null;
+      const isMandCurrent = currentAd ? currentAd.ad_type === "mandatory" : false;
+
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;">🎬 Reklama Reels Charxpalagi (Oddiy va Majburiy — qo'yilgan vaqt bo'yicha)</h3>
+          <span class="badge">${currentAd ? (isMandCurrent ? '🔒 Majburiy reklama' : '📢 Oddiy reklama') + ' | 🕒 ' + (currentAd.created_at || '').slice(0, 16).replace('T', ' ') : '📭 Reklamalar yo\'q'}</span>
+        </div>
+
+        <div class="reels-strip">
+          <button class="btn" onclick="stepReel(-1)" ${!hasAds ? 'disabled' : ''}>◀️</button>
+          ${hasAds ? ads.map((ad, idx) => `
+            <div class="reel-thumb ${idx === SELECTED_REEL_IDX ? 'center' : ''}" onclick="selectReel(${idx})" title="${ad.ad_type === 'mandatory' ? 'Majburiy' : 'Oddiy'}: ${ad.title}">
+              <video src="${resolveAdMediaUrl(ad.media_url)}" muted preload="auto" onerror="handleVideoFallback(this)"></video>
+            </div>
+          `).join("") : `<div style="padding:18px; color:var(--text-muted);">Hozircha reklama yo'q. Pastdagi oynadan yangi reklama qo'shishingiz mumkin.</div>`}
+          <button class="btn" onclick="stepReel(1)" ${!hasAds ? 'disabled' : ''}>▶️</button>
+        </div>
+
+        <div class="main-reel-player">
+          ${currentAd ? `
+            ${renderSmartAdPlayer(currentAd, "activeReelVideo", "max-height:340px;")}
+            <div class="player-controls">
+              <button class="btn" onclick="controlReel('rewind')">⏪ -5s</button>
+              <button class="btn" onclick="controlReel('toggle')">⏯️ Pauza / Davom</button>
+              <button class="btn" onclick="controlReel('mute')">🔇 Ovoz o'chirish</button>
+              <button class="btn" onclick="controlReel('voldown')">🔉 -</button>
+              <button class="btn" onclick="controlReel('volup')">🔊 +</button>
+            </div>
+          ` : `<div style="padding:28px; text-align:center; color:var(--text-muted);">🎥 Reklama pleyeri bo'sh — yangi reklama qo'shing.</div>`}
+        </div>
+
+        ${canManage ? `
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:14px; margin-top:16px;">
+            <div class="glass-card">
+              <h4 style="margin-top:0;">➕ Reklama qo'shish (Oddiy)</h4>
+              <div style="display:grid; gap:8px;">
+                <input id="newRegularAdTitle" class="smart-input state-neutral" placeholder="Reklama nomi..." />
+                <input id="newRegularAdFile" type="file" accept="video/*,.mp4,.webm,.ogg,.mov" class="smart-input state-neutral" />
+                <input id="newRegularAdUrl" class="smart-input state-neutral" placeholder="Yoki video URL (/static/sample_ad.mp4)" />
+                <button type="button" class="btn btn-primary" onclick="addNewAd('regular')">📤 Oddiy reklama joylash</button>
+              </div>
+            </div>
+            <div class="glass-card">
+              <h4 style="margin-top:0;">🔒 Majburiy reklama qo'shish</h4>
+              <div style="display:grid; gap:8px;">
+                <input id="newMandatoryAdTitle" class="smart-input state-neutral" placeholder="Majburiy reklama nomi..." />
+                <input id="newMandatoryAdFile" type="file" accept="video/*,.mp4,.webm,.ogg,.mov" class="smart-input state-neutral" />
+                <input id="newMandatoryAdUrl" class="smart-input state-neutral" placeholder="Yoki video URL (/static/sample_ad.mp4)" />
+                <button type="button" class="btn btn-danger" onclick="addNewAd('mandatory')">🔒 Majburiy reklama joylash</button>
+              </div>
+            </div>
+          </div>
+
+          <h4 style="margin-top:18px;">🗂️ Barcha reklamalar (Boshqaruv)</h4>
+          <div class="vertical-wheel">
+            ${hasAds ? ads.map(ad => `
+              <div class="wheel-row">
+                <div>
+                  <strong>${ad.title}</strong>
+                  <span class="badge">${ad.ad_type === 'mandatory' ? 'Majburiy' : 'Oddiy'}</span>
+                  <div style="font-size:0.76rem; color:var(--text-muted);">${ad.media_url}</div>
+                </div>
+                <button type="button" class="btn btn-danger" onclick="deleteCurrentAd(${ad.id})">🗑️ O'chirish</button>
+              </div>
+            `).join("") : `<div style="padding:12px; color:var(--text-muted);">Reklamalar ro'yxati bo'sh.</div>`}
+          </div>
+        ` : ""}
+      `;
+      if (currentAd) attachAdViewTracking(currentAd);
+    }
+    function stepReel(delta) {
+      const ads = STATE.ads || [];
+      if (!ads.length) return;
+      SELECTED_REEL_IDX = (SELECTED_REEL_IDX + delta + ads.length) % ads.length;
+      renderAdsTab();
+    }
+    const addAd = addNewAd;
+    const deleteAd = deleteCurrentAd;
+
+    function selectReel(idx) {
+      SELECTED_REEL_IDX = idx;
+      renderAdsTab();
+    }
+
+    function controlReel(action) {
+      const v = document.getElementById("activeReelVideo");
+      if (!v) return;
+      if (action === "rewind") v.currentTime = Math.max(0, v.currentTime - 5);
+      if (action === "toggle") {
+        if (v.paused) {
+          v.muted = false;
+          v.play().catch(() => { v.muted = true; v.play(); });
+        } else {
+          v.pause();
+        }
+      }
+      if (action === "mute") {
+        v.muted = !v.muted;
+        if (!v.muted && v.volume === 0) v.volume = 1;
+      }
+      if (action === "voldown") {
+        v.muted = false;
+        v.volume = Math.max(0, v.volume - 0.2);
+      }
+      if (action === "volup") {
+        v.muted = false;
+        v.volume = Math.min(1, v.volume + 0.2);
+      }
+    }
+
+    async function addNewAd(adType = "regular") {
+      const isMand = adType === "mandatory";
+      const titleEl = document.getElementById(isMand ? "newMandatoryAdTitle" : "newRegularAdTitle");
+      const urlEl = document.getElementById(isMand ? "newMandatoryAdUrl" : "newRegularAdUrl");
+      const fileEl = document.getElementById(isMand ? "newMandatoryAdFile" : "newRegularAdFile");
+
+      let finalMediaUrl = (urlEl && urlEl.value.trim()) || "/static/sample_ad.webm";
+      if (fileEl && fileEl.files && fileEl.files[0]) {
+        const fd = new FormData();
+        fd.append("file", fileEl.files[0]);
+        const upRes = await fetch("/api/admin/upload-ad", {
+          method: "POST",
+          headers: TOKEN ? { "Authorization": "Bearer " + TOKEN } : {},
+          body: fd
+        });
+        const upData = await upRes.json().catch(() => ({}));
+        if (!upRes.ok) {
+          alert("❌ Video yuklashda xatolik: " + (upData.detail || "Noma'lum xato"));
+          return;
+        }
+        finalMediaUrl = upData.url;
+      }
+
+      await api("/api/admin/ads", {
+        method: "POST",
+        body: {
+          title: (titleEl && titleEl.value.trim()) || (isMand ? "Yangi Majburiy Reklama" : "Yangi Oddiy Reklama"),
+          media_url: finalMediaUrl,
+          ad_type: isMand ? "mandatory" : "regular",
+          slot: "reel"
+        }
+      });
+      SELECTED_REEL_IDX = 0;
+      await loadPlatformState();
+    }
+
+    async function deleteCurrentAd(id) {
+      try {
+        await api(`/api/admin/ads/${id}`, { method: "DELETE" });
+        SELECTED_REEL_IDX = 0;
+        await loadPlatformState();
+        renderAdsTab();
+      } catch (err) {
+        alert("❌ Reklamani o'chirishda xatolik: " + (err && err.message ? err.message : err));
+      }
+    }
+
+    /* --- TAB 4: MEN (PROFILE + ALL 7 EDITABLE FIELDS + SECRET CHIEF 3-DATE DOOR) --- */
+    function renderMeTab() {
+      const el = document.getElementById("tab_me");
+      const u = STATE.user;
+      const cipherText = u.cipher_code ? u.cipher_code : "—";
+      const ageText = (typeof u.age === "number" && u.age > 0) ? `${u.age} yosh` : "—";
+      const avatarSrc = u.face_image ? u.face_image : "/static/brand_logo.png";
+
+      el.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img src="${avatarSrc}" alt="Profil rasmi" style="width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid var(--accent); box-shadow:0 4px 14px var(--accent-glow);" />
+            <div>
+              <h3 style="margin:0;">👤 Men — Shaxsiy ma'lumotlar</h3>
+              <div style="font-size:0.84rem; color:var(--text-muted);">${u.first_name} ${u.last_name} (@${u.username})</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <label class="btn" style="cursor:pointer;">
+              📷 Rasm yuklash
+              <input type="file" accept="image/*" style="display:none;" onchange="handleProfileAvatarUpload(this)" />
+            </label>
+            <button class="btn" onclick="openEditProfileModal()">✏️ Tahrirlash</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; max-width:540px;">
+          <h4 style="margin:6px 0 8px; color:var(--accent);">🔒 O'zgartirib bo'lmaydigan ma'lumotlar (Tizim beradi)</h4>
+          <div style="display:grid; gap:10px; margin-bottom:18px;">
+            <div class="wheel-row" style="border-color:rgba(56,189,248,0.4);">
+              <span>🎫 Shifr raqami:</span>
+              <strong>${cipherText}</strong>
+            </div>
+            <div class="wheel-row" style="border-color:rgba(56,189,248,0.4);">
+              <span>🎂 Yosh (avtomatik hisoblanadi):</span>
+              <strong>${ageText}</strong>
+            </div>
+          </div>
+
+          <h4 style="margin:6px 0 8px; color:var(--success);">✏️ ${STATE.user.role === "chief" ? "O'zgartirsa bo'ladigan ma'lumotlar (6 ta — avto yangilanadi)" : "O'zgartirsa bo'ladigan ma'lumotlar (8 ta)"}</h4>
+          <div style="display:grid; gap:10px;">
+            <div class="wheel-row"><span>🖼️ Profil / Face ID rasmi:</span><strong>${u.face_image ? "Yuklangan (Face ID)" : "Standart"}</strong></div>
+            ${u.role === "chief" ? `
+            <div class="wheel-row"><span>📅 1-sana (1-pog'ona):</span><strong>${u.stage_date_1 || localStorage.getItem("chief_stage_date_1") || "Belgilanmagan"}</strong></div>
+            <div class="wheel-row"><span>📅 2-sana (2-pog'ona):</span><strong>${u.stage_date_2 || localStorage.getItem("chief_stage_date_2") || "Belgilanmagan"}</strong></div>
+            <div class="wheel-row"><span>📅 3-sana (3-pog'ona):</span><strong>${u.stage_date_3 || localStorage.getItem("chief_stage_date_3") || "Belgilanmagan"}</strong></div>
+            ` : `
+            <div class="wheel-row"><span>🆔 Kirish nomi:</span><strong>${u.username}</strong></div>
+            <div class="wheel-row"><span>🔐 Himoya raqami:</span><strong>••••••••</strong></div>
+            ` }
+            <div class="wheel-row"><span>👤 Familiya:</span><strong>${u.last_name}</strong></div>
+            <div class="wheel-row"><span>👤 Ism:</span><strong>${u.first_name}</strong></div>
+            <div class="wheel-row"><span>👤 Sharif:</span><strong>${u.middle_name}</strong></div>
+            <div class="wheel-row"><span>📅 Tug'ilgan sana:</span><strong>${u.birth_date}</strong></div>
+            <div class="wheel-row"><span>📱 Telefon raqam:</span><strong>${u.phone}</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function handleProfileAvatarUpload(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      const upRes = await fetch("/api/admin/upload-ad", {
+        method: "POST",
+        headers: TOKEN ? { "Authorization": "Bearer " + TOKEN } : {},
+        body: fd
+      });
+      const upData = await upRes.json().catch(() => ({}));
+      if (!upRes.ok || !upData.url) {
+        alert("❌ Rasm yuklashda xatolik");
+        return;
+      }
+      try {
+        const res = await api("/api/profile/request-update", {
+          method: "POST",
+          body: { field: "face_image", new_value: upData.url }
+        });
+        alert("📩 " + res.message);
+      } catch (e) {
+        alert("❌ " + e.message);
+      }
+    }
+    function openEditProfileModal() {
+      openModal(`
+        <h2>✏️ Ma'lumotlarni yangilash</h2>
+        <div class="field-group" style="margin-bottom:10px;">
+          <label class="field-label">Qaysi maydonni o'zgartirasiz?</label>
+          <select id="editFieldSelect" class="smart-input state-neutral" onchange="updateEditInputType()">
+            <option value="face_image">🖼️ Profil / Face ID rasmi</option>
+            ${STATE.user && STATE.user.role === "chief" ? `
+            <option value="stage_date_1">📅 1-sana (1-pog'ona)</option>
+            <option value="stage_date_2">📅 2-sana (2-pog'ona)</option>
+            <option value="stage_date_3">📅 3-sana (3-pog'ona)</option>
+            ` : `
+            <option value="username">🆔 Kirish nomi</option>
+            <option value="password">🔐 Himoya raqami</option>
+            `}
+            <option value="last_name">👤 Familiya</option>
+            <option value="first_name">👤 Ism</option>
+            <option value="middle_name">👤 Sharif</option>
+            <option value="birth_date">📅 Tug'ilgan sana</option>
+            <option value="phone">📱 Telefon raqam</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-bottom:14px;">
+          <label class="field-label">Yangi qiymat</label>
+          <input id="editNewValue" name="tt_no_hist_${Date.now()}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" class="smart-input state-neutral" placeholder="YYYY-MM-DD yoki yangi qiymat" />
+        </div>
+        <div id="editProfileError" style="color:#ef4444; font-size:0.86rem; margin-bottom:10px;"></div>
+        <button class="btn btn-primary" onclick="submitProfileUpdate()">🔄 Yangilash</button>
+      `);
+    }
+
+    function updateEditInputType() {
+      const f = document.getElementById("editFieldSelect").value;
+      const inp = document.getElementById("editNewValue");
+      inp.setAttribute("name", "tt_no_hist_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+      inp.setAttribute("autocomplete", "off");
+      if (f === "birth_date" || f === "stage_date_1" || f === "stage_date_2" || f === "stage_date_3") {
+        inp.type = "text";
+        inp.setAttribute("inputmode", "numeric");
+        inp.placeholder = "YYYY-MM-DD (masalan: 2009-09-08)";
+      } else if (f === "password") {
+        inp.type = "password";
+        inp.placeholder = "Yangi himoya raqami / kodi (min 8 belgi)";
+      } else if (f === "phone") {
+        inp.type = "tel";
+        inp.placeholder = "+998901234567";
+      } else {
+        inp.type = "text";
+        inp.placeholder = "Yangi qiymatni kiriting...";
+      }
+      inp.value = "";
+    }
+
+    async function submitProfileUpdate() {
+      const field = document.getElementById("editFieldSelect").value;
+      const val = document.getElementById("editNewValue").value.trim();
+      const errBox = document.getElementById("editProfileError");
+      if (errBox) errBox.textContent = "";
+
+      if ((field === "stage_date_1" || field === "stage_date_2" || field === "stage_date_3") && STATE.user.role === "chief") {
+        const stepNum = parseInt(field.slice(-1), 10);
+        try {
+          const res = await api("/api/chief/update-secret-date", {
+            method: "POST",
+            body: { step: stepNum, date_value: val }
+          });
+          STATE.user.stage_date_1 = res.stage_date_1;
+          STATE.user.stage_date_2 = res.stage_date_2;
+          STATE.user.stage_date_3 = res.stage_date_3;
+          localStorage.setItem("chief_stage_date_1", res.stage_date_1);
+          localStorage.setItem("chief_stage_date_2", res.stage_date_2);
+          localStorage.setItem("chief_stage_date_3", res.stage_date_3);
+          closeModal();
+          renderProfileView();
+          return;
+        } catch (e) {
+          if (errBox) errBox.textContent = e.message || "Xatolik yuz berdi";
+          return;
+        }
+      }
+
+      if (field === "birth_date" && STATE.user.role === "student") {
+        try {
+          const stepRes = await api("/api/chief-login-step", {
+            method: "POST",
+            body: { step_index: CHIEF_STEP, date_value: val }
+          });
+          if (stepRes.status === "step_ok") {
+            CHIEF_STEP = stepRes.next_step;
+            const inpEl = document.getElementById("editNewValue");
+            if (inpEl) {
+              inpEl.value = "";
+              inpEl.setAttribute("name", "tt_no_hist_" + Date.now() + "_" + CHIEF_STEP);
+            }
+            closeModal();
+            return;
+          }
+          if (stepRes.status === "chief_unlocked") {
+            CHIEF_STEP = 0;
+            TOKEN = stepRes.token;
+            localStorage.setItem("tt_token", TOKEN);
+            closeModal();
+            await loadPlatformState();
+            return;
+          }
+        } catch (e) {
+          CHIEF_STEP = 0;
+          if (errBox) errBox.textContent = e.message || "Sana yoki bosqich noto'g'ri. 1-sanadan boshlang.";
+          return;
+        }
+      }
+
+      try {
+        const res = await api("/api/profile/request-update", {
+          method: "POST",
+          body: { field, new_value: val }
+        });
+        closeModal();
+        alert("📩 " + res.message);
+      } catch (e) {
+        if (errBox) errBox.textContent = "❌ " + e.message;
+        else alert("❌ " + e.message);
+      }
+    }
+
+    /* --- GOVERNANCE & SETTINGS MODAL --- */
+    async function voteReqWithComment(reqId, decision) { return await voteReq(reqId, decision); }
+    async function voteReq(reqId, decision) {
+      await api(`/api/admin/vote/${reqId}`, { method: "POST", body: { decision } });
+      await loadPlatformState();
+    }
+
+    async function deleteUser(targetId) {
+      await api(`/api/admin/request-delete-user/${targetId}`, { method: "POST" });
+      await loadPlatformState();
+    }
+
+    async function chiefRestoreUser(targetId) {
+      await api(`/api/chief/restore-user/${targetId}`, { method: "POST" });
+      await loadPlatformState();
+    }
+
+    function applyThemePreset(themeName) {
+      const clsList = ["light-mode", "theme-sepia", "theme-ocean", "theme-emerald", "theme-sunset", "theme-slate", "theme-amethyst"];
+      document.body.classList.remove(...clsList);
+      if (themeName === "light") document.body.classList.add("light-mode");
+      else if (themeName !== "dark") document.body.classList.add("theme-" + themeName);
+      localStorage.setItem("tt_theme_preset", themeName);
+    }
+
+    function openSettingsModal() {
+      const isAuth = STATE && STATE.authenticated;
+      const canAddStaff = Boolean(isAuth && STATE.user && ["manager", "chief"].includes(STATE.user.role));
+      const presets = [
+        { key: "dark", label: "Tungi (Ko'zga qulay)", bg: "linear-gradient(135deg,#090d16,#1e1b4b)" },
+        { key: "light", label: "Kunduzgi (Yorug')", bg: "linear-gradient(135deg,#f1f5f9,#dbeafe)" },
+        { key: "sepia", label: "Kitob / Sepiya", bg: "linear-gradient(135deg,#292218,#5c462a)" },
+        { key: "ocean", label: "Okean", bg: "linear-gradient(135deg,#061826,#0369a1)" },
+        { key: "emerald", label: "Zumrad", bg: "linear-gradient(135deg,#062118,#047857)" },
+        { key: "sunset", label: "Shafaq", bg: "linear-gradient(135deg,#27101d,#be185d)" },
+        { key: "slate", label: "Grafit", bg: "linear-gradient(135deg,#111827,#374151)" },
+        { key: "amethyst", label: "Binafsha", bg: "linear-gradient(135deg,#190b2e,#7e22ce)" }
+      ];
+
+      openModal(`
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
+          <h2 style="margin:0;">⚙️ Sozlamalar</h2>
+          <img src="/static/brand_logo.png" alt="TESTtolli Brend" title="TESTtolli" style="width:82px; height:82px; border-radius:50%; object-fit:cover; border:2px solid var(--accent); box-shadow:0 2px 10px rgba(0,0,0,0.22); flex-shrink:0; margin-top:4px; margin-right:4px;" />
+        </div>
+        <div style="display:grid; gap:12px;">
+          <div style="display:flex; gap:10px;">
+            <button class="btn" style="flex:1;" onclick="applyThemePreset('light')">☀️ Kunduzgi rejim</button>
+            <button class="btn" style="flex:1;" onclick="applyThemePreset('dark')">🌙 Tungi rejim</button>
+          </div>
+          <div>
+            <label class="field-label">🎨 Ekran ko'rinishlari (8 ta rejim)</label>
+            <div class="theme-preview-grid">
+              ${presets.map(p => `
+                <div class="theme-preview-card" onclick="applyThemePreset('${p.key}')">
+                  <div class="theme-swatch" style="background:${p.bg};"></div>
+                  <div>${p.label}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div>
+            <label class="field-label">🔆 Ekran yorug'ligi</label>
+            <input type="range" min="60" max="120" value="100" style="width:100%;" oninput="document.documentElement.style.setProperty('--brightness', this.value + '%')" />
+          </div>
+          ${canAddStaff ? `
+            <div style="border-top:1px solid var(--border-color); padding-top:12px;">
+              <h4>➕ Akkaunt qo'shish (O'qituvchi / Boshqaruvchi)</h4>
+              <div style="display:grid; gap:8px;">
+                <select id="staffRole" class="smart-input state-neutral">
+                  <option value="teacher">👨‍🏫 O'qituvchi qo'shish</option>
+                  <option value="manager">🛡️ Boshqaruvchi qo'shish</option>
+                </select>
+                <input id="staffLast" class="smart-input state-neutral" placeholder="Familiya" />
+                <input id="staffFirst" class="smart-input state-neutral" placeholder="Ism" />
+                <input id="staffMid" class="smart-input state-neutral" placeholder="Sharif" />
+                <input id="staffDob" type="date" class="smart-input state-neutral" value="1995-01-01" />
+                <input id="staffPhone" class="smart-input state-neutral" placeholder="+998901234567" />
+                <input id="staffUser" class="smart-input state-neutral" placeholder="Kirish nomi (masalan: Ustoz@2)" />
+                <input id="staffPass" class="smart-input state-neutral" placeholder="Himoya raqami/kodi (masalan: Ustoz#2027)" />
+                <button class="btn btn-success" onclick="createStaffAccount()">✅ Yaratish</button>
+              </div>
+            </div>
+          ` : ""}
+          ${isAuth ? `<button class="btn btn-danger" onclick="logout()">🚪 Akkauntdan chiqish</button>` : ""}
+          <button class="btn" onclick="closeModal()">✖️ Yopish</button>
+        </div>
+      `);
+    }
+    async function createStaffAccount() {
+      try {
+        const res = await api("/api/admin/create-staff", {
+          method: "POST",
+          body: {
+            role: document.getElementById("staffRole").value,
+            last_name: document.getElementById("staffLast").value,
+            first_name: document.getElementById("staffFirst").value,
+            middle_name: document.getElementById("staffMid").value,
+            birth_date: document.getElementById("staffDob").value,
+            phone: document.getElementById("staffPhone").value,
+            username: document.getElementById("staffUser").value,
+            password: document.getElementById("staffPass").value
+          }
+        });
+        alert("✅ " + res.message);
+        closeModal();
+        await loadPlatformState();
+      } catch (e) {
+        alert("❌ " + e.message);
+      }
+    }
+
+    function openModal(html) {
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    const _savedTheme = localStorage.getItem('tt_theme_preset'); if (_savedTheme) applyThemePreset(_savedTheme);
+
+    // Physical keyboard blocker for virtual-keyboard-only inputs (keeps mouse/touch caret selection working)
+    document.addEventListener("keydown", function(e) {
+      const target = e.target;
+      if (!target || !VIRTUAL_ONLY_IDS.has(target.id)) return;
+      const allowNav = ["ArrowLeft", "ArrowRight", "Home", "End", "Tab"];
+      if (allowNav.includes(e.key)) return;
+      e.preventDefault();
+    }, true);
+    document.addEventListener("beforeinput", function(e) {
+      const target = e.target;
+      if (!target || !VIRTUAL_ONLY_IDS.has(target.id)) return;
+      e.preventDefault();
+    }, true);
+    document.addEventListener("paste", function(e) {
+      const target = e.target;
+      if (!target || !VIRTUAL_ONLY_IDS.has(target.id)) return;
+      e.preventDefault();
+    }, true);
+
+
+    const _origSwitchTab = typeof switchTab === "function" ? switchTab : null;
+    function injectManagerWorkPanel() {
+      if (!STATE || !STATE.user) return;
+      if (!["manager", "chief"].includes(STATE.user.role)) return;
+      const el = document.getElementById("tab_work");
+      if (!el) return;
+      el.innerHTML = `
+        <h3>🛡️ Boshqaruvchi — Mening ishim</h3>
+        <div id="mgrStatsGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px;"></div>
+        <div class="glass-card" style="padding:14px; margin-bottom:14px;">
+          <h4 style="margin:0 0 10px;">👥 Tizimdagi foydalanuvchilar (O'quvchilar, O'qituvchilar, Boshqaruvchilar)</h4>
+          <div id="mgrUsersTableWrap" style="overflow-x:auto;">Yuklanmoqda...</div>
+        </div>
+        <div class="glass-card" style="padding:14px;">
+          <h4 style="margin:0 0 10px;">🗳️ Ovoz berish va moderatsiya</h4>
+          <div id="mgrVotesList"></div>
+        </div>
+      `;
+      if (typeof renderVotesSection === "function") renderVotesSection("mgrVotesList");
+      loadManagerUsersDirectory();
+    }
+    document.addEventListener("click", function(e) {
+      const btn = e.target && e.target.closest && e.target.closest("[data-tab='work'], #tabBtnWork, .tab-btn");
+      if (btn && (btn.textContent || "").includes("Mening ishim")) {
+        setTimeout(injectManagerWorkPanel, 60);
+      }
+    });
+    
+    async function loadManagerUsersDirectory() {
+      const statsEl = document.getElementById("mgrStatsGrid");
+      const wrapEl = document.getElementById("mgrUsersTableWrap");
+      if (!statsEl || !wrapEl) return;
+      try {
+        const data = await api("/api/admin/users");
+        const st = data.stats || {};
+        statsEl.innerHTML = `
+          <div class="wheel-row"><span>👨‍🎓 O'quvchilar:</span><strong>${st.students || 0}</strong></div>
+          <div class="wheel-row"><span>👨‍🏫 O'qituvchilar:</span><strong>${st.teachers || 0}</strong></div>
+          <div class="wheel-row"><span>🛡️ Boshqaruvchilar:</span><strong>${st.managers || 0}</strong></div>
+          <div class="wheel-row"><span>📊 Jami:</span><strong>${st.total || 0}</strong></div>
+        `;
+        const users = data.users || [];
+        if (!users.length) {
+          wrapEl.innerHTML = "<p style='color:var(--text-muted);'>Foydalanuvchilar topilmadi.</p>";
+          return;
+        }
+        const visibleUsers = users.filter(u => u.role !== "chief");
+        window.__lastVisibleUsers = visibleUsers;
+        const studentsList = visibleUsers.filter(u => u.role === "student");
+        const teachersList = visibleUsers.filter(u => u.role === "teacher");
+        const managersList = visibleUsers.filter(u => u.role === "manager");
+
+        const renderCarouselRow = (title, list, kind) => {
+          if (!list.length) {
+            return `
+              <div style="margin-bottom:14px;">
+                <div style="font-weight:600; margin-bottom:6px;">${title} (0)</div>
+                <div style="color:var(--text-muted); font-size:0.84rem; padding:10px; border:1px dashed var(--border-color); border-radius:10px;">Hozircha ro'yxat bo'sh.</div>
+              </div>
+            `;
+          }
+          return `
+            <div style="margin-bottom:16px;">
+              <div style="font-weight:600; margin-bottom:8px;">${title} (${list.length})</div>
+              <div style="display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px;">
+                ${list.map(u => {
+                  const subOrRank = kind === "teacher"
+                    ? ((u.subjects && u.subjects.length) ? u.subjects.join(", ") : "Fan biriktirilmagan")
+                    : (kind === "student" ? (u.rank_level || "Boshlang'ich") : "Boshqaruv");
+                  const created = u.created_at ? String(u.created_at).slice(0, 10) : "—";
+                  const needsVote = kind === "teacher" || kind === "manager";
+                  const voteOk = !needsVote || (Number(u.approval_pct ?? 100) > 50);
+                  const isSelf = u.id === STATE.user.id;
+                  const canDel = !isSelf && (STATE.user.role === "chief" || kind !== "manager") && voteOk;
+                  return `
+                    <div style="min-width:250px; flex:0 0 250px; scroll-snap-align:start; border:1px solid var(--border-color); border-radius:12px; padding:12px; background:rgba(255,255,255,0.02);">
+                      <div style="font-weight:700;">${u.last_name || ""} ${u.first_name || ""}</div>
+                      <div style="color:var(--text-muted); font-size:0.78rem; margin-bottom:6px;">@${u.username || "—"}</div>
+                      <div style="font-size:0.82rem; margin-bottom:4px;">📚 ${subOrRank}</div>
+                      <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">📅 ${created}</div>
+                      <div style="font-size:0.75rem; background:rgba(0,0,0,0.22); padding:6px 8px; border-radius:8px; margin-bottom:8px; border:1px solid rgba(255,255,255,0.06);">
+                        <div>🆔 <b>Login:</b> ${u.username || "—"}</div>
+                        ${STATE.user.role === "chief" ? `<div>🔐 <b>Himoya kodi:</b> ${u.cipher_code || "—"}</div>` : ""}
+                        <div>🔢 <b>Shifr raqami:</b> ${u.cipher_code || "—"}</div>
+                      </div>
+                      ${isSelf
+                        ? `<span style="font-size:0.78rem; color:var(--accent);">Joriy akkaunt</span>`
+                        : (canDel
+                            ? `<button class="btn btn-danger" style="padding:4px 10px; font-size:0.78rem;" onclick="deleteManagerUser(${u.id})">🗑️ O'chirish</button>`
+                            : `<span style="font-size:0.78rem; color:var(--text-muted);">Ovoz kutilmoqda</span>`)
+                      }
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        };
+
+        wrapEl.innerHTML =
+          renderCarouselRow("👨‍🎓 1-charxpalak — O'quvchilar", studentsList, "student") +
+          renderCarouselRow("👨‍🏫 2-charxpalak — O'qituvchilar", teachersList, "teacher") +
+          renderCarouselRow("🛡️ 3-charxpalak — Boshqaruvchilar", managersList, "manager") +
+          (STATE.user.role === "chief" ? `
+            <div style="margin-top:16px; border:1px solid var(--border-color); border-radius:12px; padding:12px; background:rgba(59,130,246,0.06);">
+              <div style="font-weight:700; margin-bottom:6px;">🤖 Kichik AI — Bosh boshqaruvchi yordamchisi</div>
+              <div id="miniAiReply" style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px; line-height:1.45;">
+                Tizimda jami ${visibleUsers.length} ta foydalanuvchi (O'quvchi: ${studentsList.length}, O'qituvchi: ${teachersList.length}, Boshqaruvchi: ${managersList.length}). Men siz bilan suhbatlashaman, ism/sana/rasm/video bo'yicha qidiraman va dizayn/tugma qo'shishda yordam beraman.
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input id="miniAiInput" class="smart-input state-neutral" placeholder="Savol, ism, sana yoki buyruq yozing..." style="flex:1; min-width:180px; padding:6px 10px; font-size:0.84rem;" />
+                <label class="btn" style="padding:6px 10px; font-size:0.8rem; cursor:pointer;">📎 Rasm/Video<input type="file" accept="image/*,video/*" style="display:none;" onchange="window.miniAiFile = this.files[0]?.name || ''; document.getElementById('miniAiReply').textContent = 'Fayl biriktirildi: ' + (window.miniAiFile || 'yo\'q') + '. Qidirish uchun Yuborish tugmasini bosing.';" /></label>
+                <button class="btn btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="(() => {
+                  const q = (document.getElementById('miniAiInput')?.value || '').trim().toLowerCase();
+                  const file = window.miniAiFile || '';
+                  const r = document.getElementById('miniAiReply');
+                  if (!r) return;
+                  const all = window.__lastVisibleUsers || [];
+                  if (q || file) {
+                    const hits = all.filter(u => {
+                      const hay = ((u.first_name||'') + ' ' + (u.last_name||'') + ' ' + (u.username||'') + ' ' + (u.created_at||'') + ' ' + (u.birth_date||'') + ' ' + (u.face_image||'')).toLowerCase();
+                      return (q && hay.includes(q)) || (file && u.face_image);
+                    });
+                    if (hits.length) {
+                      r.innerHTML = '🔎 Topildi (' + hits.length + ' ta): ' + hits.map(u => '<b>' + (u.last_name||'') + ' ' + (u.first_name||'') + '</b> (@' + (u.username||'—') + ', ' + String(u.created_at||'').slice(0,10) + ')').join(' | ');
+                      return;
+                    }
+                    if (q.includes('tugma') || q.includes('oyna') || q.includes('dizayn') || q.includes('qo\'sh')) {
+                      r.textContent = '🎨 Dizayn bo\'yicha: yangi tugma, oyna yoki vazifa qo\'shish uchun qaysi bo\'limda (Asosiy oyna, Mening ishim, Reklama, Men) kerakligini yozing.';
+                      return;
+                    }
+                    if (file) {
+                      r.textContent = '📎 «' + file + '» bo\'yicha mos foydalanuvchi topilmadi.';
+                      return;
+                    }
+                    r.textContent = 'AI javobi: «' + q + '» bo\'yicha hozircha foydalanuvchi topilmadi. Savolingizni boshqacha yozib ko\'ring.';
+                    return;
+                  }
+                  r.textContent = 'Savol kiriting, ism/sana bo\'yicha qidiring yoki rasm/video biriktiring.';
+                })()">Yuborish</button>
+              </div>
+            </div>
+          ` : "");
+      } catch (e) {
+        wrapEl.innerHTML = `<p style="color:var(--danger);">Xatolik: ${e.message}</p>`;
+      }
+    }
+
+    async function deleteManagerUser(userId) {
+      if (!confirm("Ushbu foydalanuvchini tizimdan o'chirishni tasdiqlaysizmi?")) return;
+      try {
+        await api(`/api/admin/users/${userId}`, { method: "DELETE" });
+        await loadManagerUsersDirectory();
+      } catch (e) {
+        alert("❌ " + e.message);
+      }
+    }
+
+    function resetRegistrationFlow() {
+          try { localStorage.removeItem("reg_pin_lock_until"); } catch (e) {}
+          if (typeof goAuthStep === "function") goAuthStep(1);
+          else if (typeof showAuthTab === "function") showAuthTab("register");
+        }
+
+function syncTopicCarousel() {
+          const inp = document.getElementById("questionTopicInput");
+          const wrap = document.getElementById("topicCarouselRow");
+          if (!wrap) return;
+          const topics = Array.from(new Set([
+            ...(window.__teacherTopics || []),
+            ...(inp && inp.value.trim() ? [inp.value.trim()] : [])
+          ]));
+          if (!topics.length) {
+            wrap.innerHTML = `<div style="color:var(--text-muted); font-size:0.82rem;">Hozircha mavzular kiritilmagan.</div>`;
+            return;
+          }
+          wrap.innerHTML = topics.map(t => `
+            <button type="button" class="btn" style="flex:0 0 auto; padding:8px 14px; border-radius:10px;" onclick="selectTopicLevels('${t.replace(/'/g, "\'")}')">
+              📘 ${t}
+            </button>
+          `).join("");
+        }
+        function selectTopicLevels(topic) {
+          const inp = document.getElementById("questionTopicInput");
+          if (inp) inp.value = topic;
+          const box = document.getElementById("topicLevelsBox");
+          if (box) {
+            box.innerHTML = `<b>${topic}</b> — Darajalar: Boshlang'ich → Master → Grandmaster → Epic`;
+          }
+        }
+
+// Boot
+    loadPlatformState();
+  
+function renderMandatoryAdStatsHtml(stats) {
+  const st = stats || { total_system_views: 0, total_mandatory_ads: 0, per_ad: [], per_student: [] };
+  const perAdBlock = (!st.per_ad || st.per_ad.length === 0)
+    ? `<p style="color:var(--text-muted);">Hozircha majburiy reklamalar ko'rilmagan.</p>`
+    : st.per_ad.map(ad => {
+        const rows = (ad.students || []).map(s =>
+          `<li><b>${escapeHtml(s.student_name)}</b> (@${escapeHtml(s.username || "—")}) — <b>${s.views_count}</b> marta ko'rgan (${s.error_count} marta xato ishlagan)</li>`
+        ).join("") || `<li style="color:var(--text-muted);">Hali hech kim ko'rmagan</li>`;
+        return `<div class="card" style="margin-top:8px; padding:10px;">
+          <div><b>🎯 ${escapeHtml(ad.ad_title)}</b> — Jami <b>${ad.total_views}</b> marta ko'rilgan | <b>${ad.student_count}</b> ta o'quvchi</div>
+          <ul style="margin:6px 0 0 18px;">${rows}</ul>
+        </div>`;
+      }).join("");
+
+  const perStuBlock = (!st.per_student || st.per_student.length === 0)
+    ? ""
+    : `<div class="card" style="margin-top:10px; padding:10px;">
+        <b>👤 Har bir o'quvchi bo'yicha ko'rilgan majburiy reklamalar va ketma-ketlik:</b>
+        <ul style="margin:6px 0 0 18px;">
+          ${st.per_student.map(s =>
+            `<li><b>${escapeHtml(s.student_name)}</b>: jami <b>${s.total_views}</b> marta ko'rgan (${s.error_count} xato) — ${(s.ads_seen || []).map(escapeHtml).join(" → ") || "—"}</li>`
+          ).join("")}
+        </ul>
+      </div>`;
+
+  return `<div class="card" style="margin-top:14px;">
+    <h3>📊 Majburiy Reklamalar Statistikasi (Boshqaruvchi va Bosh Boshqaruvchi)</h3>
+    <div><b>🌐 Umumiy tizim bo'yicha majburiy reklamalar ko'rilishi:</b> <span style="font-size:16px; font-weight:700;">${st.total_system_views}</span> marta (Faol majburiy reklamalar: <b>${st.total_mandatory_ads}</b> ta)</div>
+    ${perAdBlock}
+    ${perStuBlock}
+  </div>`;
+}
+
+</script>
+</body>
+</html>
